@@ -1,5 +1,3 @@
-# taller-sdd
-Taller para crear material digital educativo usando IA
 # Taller: crear una micro app con IA
 
 Taller práctico para docentes: cada pareja crea una micro app a partir de una unidad de la cátedra *Algoritmos y Resolución de Problemas*, primero con una plantilla base y después con el método SDD (desarrollo guiado por especificaciones) y la plantilla "MOTOR SDD". Al final se comparan ambos procesos y se piensan posibles usos en la práctica docente.
