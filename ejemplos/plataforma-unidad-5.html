@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad 5: Ordenamiento</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23061740'/%3E%3Crect x='5' y='18' width='4' height='9' rx='1.5' fill='%235770ff'/%3E%3Crect x='11' y='13' width='4' height='14' rx='1.5' fill='%23f7db3b'/%3E%3Crect x='17' y='9' width='4' height='18' rx='1.5' fill='%2345ba7e'/%3E%3Crect x='23' y='5' width='4' height='22' rx='1.5' fill='%2333cc7d'/%3E%3C/svg%3E" />
+  <style>
+    :root, [data-theme="dark"] {
+      --fondo: #020817;
+      --tarjeta: #061740;
+      --superficie: #04102c;
+      --borde: #2d3d58;
+      --texto: #f8fafc;
+      --texto-suave: #94a3b8;
+      --primario: #5770ff;
+      --sobre-primario: #020817;
+      --enlace: #6179ff;
+      --secundario: #45ba7e;
+      --acento: #f7db3b;
+      --correcto: #33cc7d;
+      --incorrecto: #f04c4c;
+      --barra: #4c6795;
+    }
+    [data-theme="light"] {
+      --fondo: #f8f9fc;
+      --tarjeta: #ffffff;
+      --superficie: #edf0f7;
+      --borde: #d4d8e2;
+      --texto: #191f2e;
+      --texto-suave: #515767;
+      --primario: #5770ff;
+      --sobre-primario: #020817;
+      --enlace: #2949ff;
+      --secundario: #2d7b53;
+      --acento: #716005;
+      --correcto: #0e7c43;
+      --incorrecto: #c91d1d;
+      --barra: #8795ab;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body { display: flex; flex-direction: column; }
+    a { color: var(--enlace); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select { font-family: inherit; }
+
+    /* F01 NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--tarjeta);
+      border-bottom: 1px solid var(--borde);
+      padding: 0.65rem 1.25rem;
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--texto);
+      text-decoration: none !important;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      list-style: none;
+    }
+    .nav-links button, .nav-links a {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--texto);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none !important;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .nav-links button:hover, .nav-links a:hover {
+      background: var(--superficie);
+      border-color: var(--borde);
+    }
+    .nav-links .activo {
+      background: var(--primario);
+      color: var(--sobre-primario);
+      font-weight: 700;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .badge-progreso {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      color: var(--acento);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .btn-pill {
+      background: var(--primario);
+      color: var(--sobre-primario);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.52rem 1.15rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none !important;
+    }
+    .btn-pill:hover { opacity: 0.92; }
+    .btn-sec {
+      background: var(--superficie);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      padding: 0.48rem 1rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-sec:hover { border-color: var(--enlace); }
+    .btn-danger {
+      background: var(--incorrecto);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-menu-mobile { display: none; }
+
+    @media (max-width: 1100px) {
+      .btn-menu-mobile { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--tarjeta);
+        border-bottom: 1px solid var(--borde);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.75rem 1.25rem;
+        gap: 0.4rem;
+      }
+      .nav-links.abierto { display: flex; }
+      .nav-links a, .nav-links button { width: 100%; text-align: left; }
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.1rem 3rem;
+    }
+    .card {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+    .sunken {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    h1 { font-size: clamp(1.65rem, 3.4vw, 2.4rem); font-weight: 800; line-height: 1.2; }
+    h2 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); font-weight: 800; margin-bottom: 0.75rem; }
+    h3 { font-size: clamp(1.08rem, 1.9vw, 1.3rem); font-weight: 700; margin-bottom: 0.5rem; }
+    .acento { color: var(--acento); }
+    .suave { color: var(--texto-suave); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* HERO */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1.75rem;
+    }
+    .medallon {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--superficie);
+      border: 2px solid var(--primario);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.1rem; }
+
+    /* TABLAS RESPONSIVE */
+    .table-wrap { width: 100%; overflow-x: auto; margin: 0.75rem 0; border-radius: 10px; border: 1px solid var(--borde); }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 0.9rem; }
+    th, td { padding: 0.65rem 0.85rem; text-align: left; border-bottom: 1px solid var(--borde); }
+    th { background: var(--superficie); color: var(--acento); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* CÓDIGO Y CAJAS DIDÁCTICAS */
+    pre.pseudo {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 0.75rem 0;
+    }
+    .pseudo-line { display: block; padding: 0.1rem 0.45rem; border-radius: 6px; }
+    .pseudo-line.activa { background: var(--primario); color: var(--sobre-primario); font-weight: 700; }
+    .caja-didactica {
+      background: var(--superficie);
+      border-left: 4px solid var(--acento);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 0.85rem 0;
+    }
+    .caja-didactica strong.titulo-caja { color: var(--acento); display: block; margin-bottom: 0.25rem; }
+
+    /* EVALUACIONES EV01-EV08 */
+    .eval-card { border-top: 3px solid var(--primario); }
+    .eval-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem; }
+    .tag-id { background: var(--superficie); border: 1px solid var(--borde); color: var(--acento); font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; }
+    .estado-ok { color: var(--correcto); font-weight: 700; }
+    .estado-err { color: var(--incorrecto); font-weight: 700; }
+    .opcion-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--superficie);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 0.45rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .opcion-btn:hover:not(:disabled) { border-color: var(--enlace); }
+    .opcion-btn.ok { border-color: var(--correcto); color: var(--correcto); }
+    .opcion-btn.err { border-color: var(--incorrecto); color: var(--incorrecto); opacity: 0.8; }
+    .pares-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 640px) { .pares-grid { grid-template-columns: 1fr; } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.28s ease-in-out 2; border-color: var(--incorrecto) !important; }
+    .hueco-slot {
+      display: inline-block;
+      min-width: 120px;
+      padding: 0.15rem 0.6rem;
+      margin: 0 0.2rem;
+      background: var(--superficie);
+      border: 2px dashed var(--enlace);
+      border-radius: 8px;
+      color: var(--acento);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .hueco-slot.activo { border-style: solid; background: var(--tarjeta); }
+    .hueco-slot.fijo { border-style: solid; border-color: var(--correcto); color: var(--correcto); cursor: default; }
+    .cw-grid { display: inline-grid; gap: 3px; background: var(--superficie); padding: 0.65rem; border-radius: 10px; border: 1px solid var(--borde); }
+    .cw-cell {
+      width: 34px;
+      height: 34px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      background: var(--tarjeta);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+    }
+    .cw-cell:focus { outline: 2px solid var(--primario); }
+    .cw-cell.ok { border-color: var(--correcto); color: var(--correcto); }
+    .cw-cell.err { border-color: var(--incorrecto); color: var(--incorrecto); }
+    .cw-empty { width: 34px; height: 34px; }
+    .letra-chip {
+      background: var(--superficie);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin: 0.2rem;
+    }
+    .letra-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* LABORATORIO DE BARRAS */
+    .lab-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.65rem;
+      height: 220px;
+      padding: 1rem;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      margin: 0.85rem 0;
+    }
+    .bar-col {
+      flex: 1;
+      max-width: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+    .bar-fill {
+      width: 100%;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--barra);
+      transition: height 0.2s, background-color 0.2s;
+      min-height: 22px;
+    }
+    .bar-fill.comparando { background: var(--acento); }
+    .bar-fill.intercambiado { background: var(--primario); }
+    .bar-fill.ordenado { background: var(--correcto); }
+    .bar-val { font-weight: 800; font-size: 0.85rem; margin-bottom: 0.3rem; }
+    .bar-idx { font-size: 0.75rem; color: var(--texto-suave); margin-top: 0.25rem; }
+    .leyenda-lab { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; margin-bottom: 0.65rem; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; }
+
+    /* F06 ASISTENTE SIDEBAR */
+    .asistente-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 23, 0.65);
+      z-index: 980;
+      display: none;
+    }
+    .asistente-backdrop.abierto { display: block; }
+    .asistente-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background: var(--tarjeta);
+      border-left: 1px solid var(--borde);
+      z-index: 990;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .asistente-drawer.abierto { transform: translateX(0); }
+    .asistente-head {
+      padding: 0.9rem 1.1rem;
+      border-bottom: 1px solid var(--borde);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .asistente-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--primario);
+      color: var(--sobre-primario);
+      padding: 0.6rem 0.9rem;
+      border-radius: 12px 12px 2px 12px;
+      font-weight: 600;
+      max-width: 85%;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      padding: 0.75rem 0.95rem;
+      border-radius: 12px 12px 12px 2px;
+      max-width: 95%;
+      font-size: 0.92rem;
+    }
+    .msg-bot h3 { font-size: 1.02rem; color: var(--acento); margin-bottom: 0.4rem; }
+    .msg-bot ul, .msg-bot ol { padding-left: 1.2rem; margin: 0.4rem 0; }
+    .msg-bot pre { background: var(--tarjeta); padding: 0.55rem; border-radius: 8px; overflow-x: auto; margin: 0.45rem 0; }
+    .chips-sugeridos {
+      padding: 0.6rem 0.9rem;
+      border-top: 1px solid var(--borde);
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      background: var(--superficie);
+    }
+    .chip-tema {
+      background: var(--tarjeta);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip-tema:hover { border-color: var(--acento); color: var(--acento); }
+    .asistente-form {
+      padding: 0.75rem;
+      border-top: 1px solid var(--borde);
+      display: flex;
+      gap: 0.5rem;
+    }
+    .asistente-form input {
+      flex: 1;
+      background: var(--superficie);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      padding: 0.5rem 0.9rem;
+    }
+
+    /* F09 FOOTER */
+    footer {
+      background: var(--tarjeta);
+      border-top: 1px solid var(--borde);
+      padding: 1.15rem 1.25rem;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--texto-suave);
+    }
+  </style>
+</head>
+<body>
+  <!-- F01 NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#/inicio" class="brand" aria-label="Inicio Unidad 5 Ordenamiento">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#04102c" stroke="#5770ff" stroke-width="1.5"/>
+          <rect x="5" y="19" width="4" height="8" rx="1.5" fill="#5770ff"/>
+          <rect x="11" y="14" width="4" height="13" rx="1.5" fill="#f7db3b"/>
+          <rect x="17" y="10" width="4" height="17" rx="1.5" fill="#45ba7e"/>
+          <rect x="23" y="6" width="4" height="21" rx="1.5" fill="#33cc7d"/>
+        </svg>
+        <span>Unidad 5 · Ordenamiento</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#/inicio" data-route="inicio">Inicio</a></li>
+        <li><a href="#/ruta" data-route="ruta">Hoja de Ruta</a></li>
+        <li><a href="#/fuentes" data-route="fuentes">Fuentes</a></li>
+        <li><a href="#/practica" data-route="practica">Práctica</a></li>
+        <li><a href="#/asistente" id="btnNavAsistente" data-route="asistente">Asistente</a></li>
+        <li><a href="#/ayuda" data-route="ayuda">Ayuda</a></li>
+        <li><a href="#/glosario" data-route="glosario">Glosario</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <span class="badge-progreso" id="badgeProgreso">0 / 40 resueltas</span>
+        <button type="button" class="btn-sec" id="btnTema" aria-label="Cambiar tema">Tema: Oscuro</button>
+        <button type="button" class="btn-sec btn-menu-mobile" id="btnMenuMobile" aria-expanded="false">Menú</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO DINÁMICO -->
+  <main id="app" tabindex="-1"></main>
+
+  <!-- F06 ASISTENTE INTELIGENTE (RIGHT SIDEBAR RETRÁCTIL) -->
+  <div class="asistente-backdrop" id="asistenteBackdrop"></div>
+  <aside class="asistente-drawer" id="asistenteDrawer" aria-label="Asistente inteligente">
+    <div class="asistente-head">
+      <div>
+        <strong class="acento">Asistente de la Unidad 5</strong>
+        <div class="suave" style="font-size:0.8rem;">Consultas teóricas, trazas y cálculos</div>
+      </div>
+      <button type="button" class="btn-sec" id="btnCerrarAsistente" aria-label="Cerrar asistente">×</button>
+    </div>
+    <div class="asistente-body" id="asistenteMensajes"></div>
+    <div class="chips-sugeridos" id="chipsTemas"></div>
+    <form class="asistente-form" id="formAsistente">
+      <input type="text" id="inputAsistente" placeholder="Ej.: ordená 5 2 9 1 con selección..." autocomplete="off" />
+      <button type="submit" class="btn-pill">Enviar</button>
+    </form>
+  </aside>
+
+  <!-- F09 FOOTER -->
+  <footer>Autor-SDD. Contacto: (completar).</footer>
+
+  <script>
+  const DATOS = {
+    tablaRef: [
+      { metodo: "Burbuja", comparaciones: 15, intercambios: 8, desplazamientos: 0, pasadas: 5, resultado: "[4, 9, 10, 21, 35, 40]" },
+      { metodo: "Burbuja mejorada", comparaciones: 11, intercambios: 8, desplazamientos: 0, pasadas: 3, resultado: "[4, 9, 10, 21, 35, 40]" },
+      { metodo: "Selección", comparaciones: 15, intercambios: 4, desplazamientos: 0, pasadas: 5, resultado: "[4, 9, 10, 21, 35, 40]" },
+      { metodo: "Inserción directa", comparaciones: 11, intercambios: 0, desplazamientos: 8, pasadas: 5, resultado: "[4, 9, 10, 21, 35, 40]" }
+    ],
+    pasadasRef: [
+      { metodo: "Burbuja", estados: "[21, 4, 9, 10, 35, 40] → [4, 9, 10, 21, 35, 40] → [4, 9, 10, 21, 35, 40] → [4, 9, 10, 21, 35, 40] → [4, 9, 10, 21, 35, 40]", pasadas: 5 },
+      { metodo: "Burbuja mejorada", estados: "[21, 4, 9, 10, 35, 40] → [4, 9, 10, 21, 35, 40] → [4, 9, 10, 21, 35, 40]", pasadas: 3 },
+      { metodo: "Selección", estados: "[4, 21, 40, 9, 10, 35] → [4, 9, 40, 21, 10, 35] → [4, 9, 10, 21, 40, 35] → [4, 9, 10, 21, 40, 35] → [4, 9, 10, 21, 35, 40]", pasadas: 5 },
+      { metodo: "Inserción directa", estados: "[21, 40, 4, 9, 10, 35] → [4, 21, 40, 9, 10, 35] → [4, 9, 21, 40, 10, 35] → [4, 9, 10, 21, 40, 35] → [4, 9, 10, 21, 35, 40]", pasadas: 5 }
+    ],
+    trazaEjemploMejorada: [
+      { pasada: 1, cotaInicio: 5, valoresK: "-1 → 0 → 1 → 2 → 3 → 4", comparaciones: 5, resultado: "Fin de la pasada: cota pasa a valer 4" },
+      { pasada: 2, cotaInicio: 4, valoresK: "-1 → 0 → 1 → 2", comparaciones: 4, resultado: "Fin de la pasada: cota pasa a valer 2" },
+      { pasada: 3, cotaInicio: 2, valoresK: "-1", comparaciones: 2, resultado: "Sin cambios: el arreglo está ordenado y el algoritmo se detiene" }
+    ],
+    trazaActividad14: [
+      { pasada: 1, cotaInicio: 9, valoresK: "-1 → 0 → 1 → 2 → 4", comparaciones: 9, resultado: "[14, 26, 15, 34, 90, 98, 125, 429, 537, 650] · Fin de la pasada: cota pasa a valer 4" },
+      { pasada: 2, cotaInicio: 4, valoresK: "-1 → 1", comparaciones: 4, resultado: "[14, 15, 26, 34, 90, 98, 125, 429, 537, 650] · Fin de la pasada: cota pasa a valer 1" },
+      { pasada: 3, cotaInicio: 1, valoresK: "-1", comparaciones: 1, resultado: "Sin cambios (k = -1): el arreglo está ordenado y el algoritmo se detiene tras 3 pasadas" }
+    ],
+    fuentes: [
+      { num: 1, cita: "Braunstein, Silvia y A. Gioia (1987). «Introducción a la Programación y a la Estructura de Datos». Eudeba, Buenos Aires, Argentina.", tipo: "Ficha de catálogo", url: "https://sistema-biblio.unp.edu.ar/cgi-bin/koha/opac-detail.pl?biblionumber=3318" },
+      { num: 2, cita: "Brassard, G. y Bratley, P. (1997). «Fundamentos de Algoritmia». Prentice-Hall.", tipo: "Registro bibliográfico", url: "https://openlibrary.org/works/OL34314332W" },
+      { num: 3, cita: "Criado Clavero, M.ª Asunción (2006). «Programación en Lenguajes Estructurados». Alfaomega-RaMa.", tipo: "Ficha de catálogo", url: "https://www.gonvill.com.mx/libro/programacion-en-lenguajes-estructurados_5108002174" },
+      { num: 4, cita: "De Giusti, Armando E., Madoz, María y otros (2001). «Algoritmos, datos y programas con aplicaciones en Pascal, Delphi y Visual Da Vinci». LIDI, Facultad de Informática, Universidad Nacional de La Plata.", tipo: "Registro bibliográfico", url: "https://openlibrary.org/works/OL10256639W" },
+      { num: 5, cita: "Deitel, H. M. y Deitel, P. J. (2003). «Cómo programar en C/C++». Pearson Educación-Hispanoamericana.", tipo: "Registro bibliográfico", url: "https://openlibrary.org/works/OL7944560W" },
+      { num: 6, cita: "Duperut, Gabriel (1996). «El computador y su entorno». Mendoza.", tipo: "Registro bibliográfico", url: "https://openlibrary.org/works/OL10254409W" },
+      { num: 7, cita: "Joyanes Aguilar, A. y Zahonero Martínez, I. (2001). «Programación en C. Metodología, estructuras de datos y objetos». McGraw-Hill.", tipo: "Ficha de catálogo", url: "https://almena.uva.es/discovery/fulldisplay?vid=34BUC_UVA%3AVU1&docid=alma991008170847305774&context=L" },
+      { num: 8, cita: "Joyanes Aguilar, Luis (2004). «Algoritmos y Estructuras de Datos. Una Perspectiva en C». Segunda edición. McGraw-Hill.", tipo: "Registro bibliográfico", url: "https://openlibrary.org/works/OL9116521W" },
+      { num: 9, cita: "Polya, George (1972). «Cómo plantear y resolver problemas». México, Editorial Trillas.", tipo: "Página de editorial", url: "https://etrillas.mx/libro/como-plantear-y-resolver-problemas_29047" },
+      { num: 10, cita: "Rueda, Sonia V. y Alejandro J. García (2002). «Análisis y Comprensión de Problemas. Fundamentos, Problemas Resueltos y Problemas Propuestos». Programa de Ingreso 2003, Departamento de Ciencias e Ingeniería de la Computación, Universidad Nacional del Sur.", tipo: "Texto completo", url: "https://cs.uns.edu.ar/jeitics2005/Trabajos/pdf/53.pdf" }
+    ],
+    casosUso: [
+      { id: "cu1", titulo: "El ranking del torneo", situacion: "Tenés las puntuaciones finales de ocho equipos de un torneo interno y necesitás publicar el ranking de mayor a menor para entregar los premios.", metodo: "burbuja", metodoNombre: "Burbuja", datos: [73, 58, 91, 64, 87, 59, 76, 82], orden: "desc", explicacion: "En orden descendente, el método de la burbuja hace que las puntuaciones más altas suban hacia las primeras posiciones del podio." },
+      { id: "cu2", titulo: "La agenda alfabética", situacion: "Una asociación de estudiantes guarda los apellidos de sus socios en el orden en que se anotaron y necesita la lista alfabética para buscar rápido cuando alguien llama por teléfono.", metodo: "seleccion", metodoNombre: "Selección", datos: ["Sosa", "Ríos", "Acosta", "Medina", "Ledesma", "Paz", "Cabrera"], orden: "asc", explicacion: "Con orden alfabético ascendente, selección busca el apellido menor (de la A a la Z) en cada pasada y lo fija realizando pocos intercambios." },
+      { id: "cu3", titulo: "El inscripto que llega tarde", situacion: "La lista de inscriptos a una materia ya está ordenada por legajo y, un minuto antes de cerrar la inscripción, se agrega un alumno nuevo cuyo legajo va casi al final.", metodo: "insercion", metodoNombre: "Inserción directa", datos: [1024, 1088, 1153, 1207, 1330, 1418, 1399], orden: "asc", explicacion: "Inserción directa aprovecha que los primeros seis legajos ya están ordenados y solo desplaza el 1418 para ubicar el 1399." },
+      { id: "cu4", titulo: "Los tres precios más bajos", situacion: "Una librería universitaria quiere destacar en su cartelera los tres manuales más baratos de una lista de nueve, sin necesidad de ordenar toda la lista.", metodo: "seleccion", metodoNombre: "Selección", datos: [2450, 1890, 3200, 1590, 2750, 980, 4100, 2260, 1730], orden: "asc", explicacion: "Tras las primeras 3 pasadas de selección, los 3 precios más bajos ($980, $1590 y $1730) ya quedan asegurados al principio." },
+      { id: "cu5", titulo: "Preparar los datos para buscar", situacion: "El sistema de una biblioteca recibe consultas por código de ejemplar cientos de veces por día. Con el arreglo desordenado, cada consulta obliga a revisarlo desde el principio.", metodo: "burbuja_mejorada", metodoNombre: "Burbuja mejorada", datos: [12, 18, 25, 31, 40, 47, 55, 63, 72, 81, 98], orden: "asc", explicacion: "Al recorrer un arreglo ya ordenado, k conserva el valor -1 en la primera pasada y el algoritmo se detiene de inmediato." },
+      { id: "cu6", titulo: "El archivo que no entra en memoria", situacion: "Un observatorio meteorológico acumula millones de registros de mediciones y necesita ordenarlos por fecha, pero el archivo completo no entra en la memoria principal de la computadora.", metodo: "externa", metodoNombre: "Sin laboratorio (ordenación externa)", datos: [], orden: "asc", explicacion: "Corresponde a la ordenación externa: los datos superan la capacidad de la memoria principal y residen en almacenamiento secundario, donde el acceso es más lento." }
+    ],
+    glosario: [
+      { termino: "Actividad de traza", modulo: 3, definicion: "Seguimiento manual paso a paso de la ejecución de un algoritmo registrando los valores de cada variable y del arreglo.", relacionados: ["Arreglo", "Pasada", "Variable auxiliar"] },
+      { termino: "Algoritmo", modulo: 1, definicion: "Secuencia finita, ordenada y precisa de instrucciones que transforma una entrada en una salida esperada.", relacionados: ["Ordenamiento", "Pseudocódigo", "Eficiencia"] },
+      { termino: "Algoritmo de intercambio", modulo: 1, definicion: "Método que considera los elementos de dos en dos, los compara y los permuta si no respetan el orden requerido.", relacionados: ["Método de la burbuja", "Intercambio", "Quicksort"] },
+      { termino: "Algoritmo de inserción", modulo: 1, definicion: "Método que toma los elementos de a uno por vez y ubica cada uno en su lugar respecto de los anteriores ya ordenados.", relacionados: ["Inserción directa", "Inserción binaria", "Desplazamiento"] },
+      { termino: "Algoritmo de selección", modulo: 1, definicion: "Método que busca el elemento más pequeño (o más grande) del tramo pendiente y lo coloca en su posición adecuada.", relacionados: ["Método de selección", "Mínimo", "Pasada"] },
+      { termino: "Arreglo", modulo: 1, definicion: "Estructura de datos unidimensional alojada en memoria principal cuyas componentes se acceden mediante índices.", relacionados: ["Índice", "Ordenación interna", "Memoria principal"] },
+      { termino: "Bandera", modulo: 3, definicion: "Indicador que señala si ocurrió determinado suceso; en la burbuja mejorada, k actúa como bandera al conservar -1 si no hubo intercambios.", relacionados: ["Variable k", "Burbuja mejorada", "Cota"] },
+      { termino: "Búsqueda", modulo: 1, definicion: "Localización de un dato dentro de una colección; se acelera notablemente cuando el arreglo está ordenado.", relacionados: ["Ordenamiento", "Criterio de orden", "Arreglo"] },
+      { termino: "Comparación", modulo: 2, definicion: "Evaluación relacional entre dos elementos del arreglo para determinar si están en el orden deseado.", relacionados: ["Intercambio", "Pasada", "Eficiencia"] },
+      { termino: "Cota", modulo: 3, definicion: "Variable de la burbuja mejorada que indica hasta qué posición el arreglo sigue desordenado para la pasada siguiente.", relacionados: ["Variable k", "Burbuja mejorada", "Pasada"] },
+      { termino: "Criterio de orden", modulo: 1, definicion: "Regla numérica, alfabética o alfanumérica en sentido ascendente o descendente que rige el ordenamiento.", relacionados: ["Orden ascendente", "Orden descendente", "Orden alfabético"] },
+      { termino: "Desplazamiento", modulo: 5, definicion: "Corrimiento de elementos ordenados un lugar hacia la derecha (a[j+1] = a[j]) en la inserción directa.", relacionados: ["Inserción directa", "Variable valor", "Intercambio"] },
+      { termino: "Eficiencia", modulo: 1, definicion: "Rendimiento de un algoritmo medido en tiempo de ejecución, comparaciones y movimientos de datos.", relacionados: ["Ordenamientos elementales", "Ordenamientos no elementales", "Comparación"] },
+      { termino: "Elementos adyacentes", modulo: 2, definicion: "Componentes contiguas a[i] y a[i+1] que se comparan en cada paso del método de la burbuja.", relacionados: ["Método de la burbuja", "Índice", "Intercambio"] },
+      { termino: "Fusión", modulo: 1, definicion: "Algoritmo no elemental que divide los datos, los ordena recursivamente y luego los combina en secuencia.", relacionados: ["Ordenamientos no elementales", "Quicksort", "Shell"] },
+      { termino: "Hashing", modulo: 1, definicion: "Método basado en funciones de dispersión incluido en la Tabla 5.1 de la unidad.", relacionados: ["Búsqueda", "Arreglo", "Algoritmo"] },
+      { termino: "Índice", modulo: 1, definicion: "Posición entera de cada componente del arreglo, numerada de 0 a N−1.", relacionados: ["Arreglo", "Elementos adyacentes", "Cota"] },
+      { termino: "Inserción binaria", modulo: 1, definicion: "Variante de inserción que localiza la posición de destino mediante búsqueda binaria.", relacionados: ["Algoritmo de inserción", "Inserción directa", "Búsqueda"] },
+      { termino: "Inserción directa", modulo: 5, definicion: "Método elemental que inserta cada elemento a[i] en su lugar dentro del subarreglo izquierdo a[0..i−1] ya ordenado.", relacionados: ["Desplazamiento", "Variable valor", "Algoritmo de inserción"] },
+      { termino: "Intercambio", modulo: 2, definicion: "Permutación de valores entre dos posiciones del arreglo empleando una variable auxiliar.", relacionados: ["Variable auxiliar", "Algoritmo de intercambio", "Desplazamiento"] },
+      { termino: "Memoria principal", modulo: 1, definicion: "Memoria RAM de acceso directo o aleatorio donde se ejecuta la ordenación interna.", relacionados: ["Ordenación interna", "Ordenación externa", "Arreglo"] },
+      { termino: "Método de la burbuja", modulo: 2, definicion: "Algoritmo elemental que compara vecinos adyacentes y hunde los elementos mayores hacia el final en N−1 pasadas.", relacionados: ["Elementos adyacentes", "Variable auxiliar", "Burbuja mejorada"] },
+      { termino: "Burbuja mejorada", modulo: 3, definicion: "Versión optimizada de la burbuja que usa cota y k para recortar el recorrido y detenerse si no hubo cambios.", relacionados: ["Cota", "Variable k", "Método de la burbuja"] },
+      { termino: "Método de selección", modulo: 4, definicion: "Algoritmo elemental que en cada pasada busca el índice min del menor elemento restante y lo intercambia con a[i].", relacionados: ["Algoritmo de selección", "Mínimo", "Intercambio"] },
+      { termino: "Mínimo", modulo: 4, definicion: "Elemento de menor valor en el tramo no ordenado cuya posición se almacena en min.", relacionados: ["Método de selección", "Índice", "Pasada"] },
+      { termino: "Orden alfabético", modulo: 1, definicion: "Ordenamiento de cadenas de texto según la secuencia del alfabeto.", relacionados: ["Criterio de orden", "Orden ascendente", "Orden descendente"] },
+      { termino: "Orden ascendente", modulo: 1, definicion: "Secuencia creciente donde cada componente es menor o igual que la siguiente.", relacionados: ["Orden descendente", "Criterio de orden", "Orden alfabético"] },
+      { termino: "Orden descendente", modulo: 1, definicion: "Secuencia decreciente donde cada componente es mayor o igual que la siguiente.", relacionados: ["Orden ascendente", "Criterio de orden", "Orden alfabético"] },
+      { termino: "Ordenación externa", modulo: 1, definicion: "Ordenamiento realizado sobre archivos en almacenamiento secundario cuando los datos no caben en memoria principal.", relacionados: ["Ordenación interna", "Memoria principal", "Ordenamiento"] },
+      { termino: "Ordenación interna", modulo: 1, definicion: "Ordenamiento realizado íntegramente en la memoria principal con tiempo de acceso uniforme.", relacionados: ["Ordenación externa", "Memoria principal", "Arreglo"] },
+      { termino: "Ordenamiento", modulo: 1, definicion: "Operación que clasifica los elementos de un arreglo en un orden secuencial según un criterio.", relacionados: ["Búsqueda", "Criterio de orden", "Algoritmo"] },
+      { termino: "Ordenamientos elementales", modulo: 1, definicion: "Métodos simples (Burbujeo, Selección e Inserción) adecuados para menos de 1000 elementos.", relacionados: ["Ordenamientos no elementales", "Eficiencia", "Método de la burbuja"] },
+      { termino: "Ordenamientos no elementales", modulo: 1, definicion: "Métodos sofisticados y rápidos (Shell, Quick Sort y Fusión) para grandes volúmenes de datos.", relacionados: ["Ordenamientos elementales", "Quicksort", "Shell"] },
+      { termino: "Pasada", modulo: 2, definicion: "Cada recorrida sobre el arreglo durante el proceso de ordenamiento.", relacionados: ["Comparación", "Intercambio", "Cota"] },
+      { termino: "Pseudocódigo", modulo: 2, definicion: "Notación estructurada en español (Comienzo, Para, Mientras, Si) usada para describir algoritmos.", relacionados: ["Algoritmo", "Actividad de traza", "Variable auxiliar"] },
+      { termino: "Quicksort", modulo: 1, definicion: "Algoritmo no elemental de intercambio basado en particiones recursivas.", relacionados: ["Ordenamientos no elementales", "Algoritmo de intercambio", "Fusión"] },
+      { termino: "Variable auxiliar", modulo: 2, definicion: "Variable temporal (aux) necesaria para resguardar un valor durante un intercambio.", relacionados: ["Intercambio", "Método de la burbuja", "Variable valor"] }
+    ],
+    modulos: [
+      {
+        id: "m1", num: 1, titulo: "Fundamentos del ordenamiento",
+        resumen: "Por qué conviene ordenar y cómo se clasifican los métodos.",
+        fuenteRef: "Introducción, puntos 5.1 y 5.5 (pp. 130–131 y 140)", minutos: 20,
+        objetivos: [
+          "Explicar para qué sirve tener un arreglo ordenado.",
+          "Distinguir la ordenación interna de la externa.",
+          "Reconocer los tres tipos de algoritmos: intercambio, inserción y selección.",
+          "Diferenciar los métodos elementales de los no elementales."
+        ],
+        teoria: [
+          { subtitulo: "¿Qué es ordenar y para qué sirve?", parrafos: ["El **ordenamiento** es la operación que clasifica los elementos de un arreglo en una secuencia lógica según un criterio numérico, alfabético o alfanumérico, ya sea en forma **ascendente** (creciente) o **descendente** (decreciente).", "Su propósito principal es **facilitar las búsquedas** de elementos dentro del conjunto, además de generar listados claros y organizados."], ejemplo: "En un padrón de 500 alumnos ordenado alfabéticamente por apellido, localizar a un estudiante es inmediato; si estuviera desordenado habría que recorrerlo desde el primer índice." },
+          { subtitulo: "Ordenación interna vs. ordenación externa", parrafos: ["• **Ordenación interna:** se realiza cuando todos los datos caben en la **memoria principal** (RAM), preferentemente en arreglos unidimensionales. Como la memoria principal es de acceso directo o aleatorio, el tiempo de acceso a cualquier componente es siempre constante.", "• **Ordenación externa:** se aplica cuando el volumen de datos es demasiado grande y no entra en la memoria principal. Los datos residen en dispositivos secundarios y el acceso es más lento porque depende de la última posición leída."] },
+          { subtitulo: "Tipos de algoritmos y niveles de complejidad", parrafos: ["Según cómo manipulan los datos se distinguen algoritmos de **intercambio** (comparan de a dos y permutan), de **inserción** (ubican cada elemento entre los anteriores ya ordenados) y de **selección** (buscan el menor o mayor del resto y lo colocan en su sitio).", "Según su complejidad se dividen en **ordenamientos elementales** (Burbujeo, Selección e Inserción directa, útiles cuando hay menos de 1000 elementos) y **ordenamientos no elementales** (Shell, Quick Sort y Fusión, más veloces para grandes volúmenes)."], tabla: { headers: ["Tipo", "Elementales", "No elementales / Otros"], rows: [["Intercambio", "Burbuja", "Quicksort"], ["Selección", "Selección directa", "—"], ["Inserción", "Inserción directa", "Inserción binaria, Shell"], ["Otros", "—", "Fusión, Hashing"]] } }
+        ],
+        evaluaciones: {
+          ev01: [
+            { pregunta: "¿Cuál es el propósito principal de tener un arreglo ordenado?", opciones: ["Facilitar las búsquedas de elementos y la emisión de listados", "Eliminar el uso de índices enteros en el arreglo", "Convertir memoria principal en almacenamiento secundario", "Evitar comparar valores numéricos"], correcta: 0, explicacion: "Ordenar reorganiza los elementos según un criterio para acelerar las búsquedas y presentar listados ordenados." },
+            { pregunta: "¿Qué caracteriza a la ordenación interna?", opciones: ["Los datos caben en memoria principal y tienen tiempo de acceso constante", "Los datos superan la memoria RAM y se leen desde disco", "Solo funciona con arreglos de más de un millón de datos", "No utiliza arreglos unidimensionales"], correcta: 0, explicacion: "La memoria principal permite acceso directo o aleatorio con igual tiempo para cualquier posición." }
+          ],
+          ev02: [
+            { afirmacion: "La ordenación externa se utiliza cuando el volumen de datos no cabe en la memoria principal.", correcta: true, explicacion: "Verdadero: al exceder la RAM, los datos se procesan en almacenamiento secundario." },
+            { afirmacion: "Los métodos elementales son ideales cuando hay menos de 1000 elementos.", correcta: true, explicacion: "Verdadero: la unidad señala menos de 1000 elementos como referencia práctica para métodos elementales." },
+            { afirmacion: "Shell y Quick Sort son los dos métodos elementales principales de la unidad.", correcta: false, explicacion: "Falso: Shell y Quick Sort son métodos no elementales estudiados en cursos superiores." }
+          ],
+          ev03: [
+            { id: "p1", termino: "Ordenación interna", definicion: "Datos alojados en memoria principal con acceso directo." },
+            { id: "p2", termino: "Ordenación externa", definicion: "Datos masivos en disco que no caben en memoria principal." },
+            { id: "p3", termino: "Algoritmo de selección", definicion: "Busca el menor elemento pendiente y lo coloca en su lugar." },
+            { id: "p4", termino: "Algoritmo de inserción", definicion: "Ubica cada elemento de a uno entre los anteriores ya ordenados." }
+          ],
+          ev04: { texto: "Cuando los datos caben en la [0] se aplica ordenación interna; para conjuntos moderados convienen métodos [1] como burbuja, selección o [2] directa.", huecos: ["memoria principal", "elementales", "inserción"], banco: ["memoria principal", "elementales", "inserción", "externa", "recursivos", "hashing"], explicacion: "En memoria principal y con menos de 1000 datos se utilizan los tres métodos elementales." },
+          ev05: { palabras: [{ num: 1, direccion: "H", fila: 0, col: 0, palabra: "INTERNA", pista: "Ordenación realizada en memoria RAM." }, { num: 2, direccion: "V", fila: 0, col: 2, palabra: "TABLA", pista: "Cuadro 5.1 de clasificación de algoritmos." }, { num: 3, direccion: "H", fila: 2, col: 1, palabra: "SHELL", pista: "Método no elemental de inserción." }] },
+          ev06: [{ desordenada: "C E L S I N C E O", correcta: "SELECCION", pista: "Tipo de algoritmo que busca el menor valor." }, { desordenada: "O R I T C E I R", correcta: "CRITERIO", pista: "Regla que define el orden ascendente o descendente." }],
+          ev07: [
+            { termino: "Ordenamientos no elementales", opciones: [{ texto: "Incluyen Shell, Quick Sort y Fusión.", falsa: false }, { texto: "Son más rápidos para grandes cantidades de datos.", falsa: false }, { texto: "Son los tres únicos algoritmos implementados en la Unidad 5.", falsa: true }], explicacion: "Falso: en la Unidad 5 se implementan los tres métodos elementales." },
+            { termino: "Algoritmos de intercambio", opciones: [{ texto: "Comparan elementos de dos en dos.", falsa: false }, { texto: "Nunca modifican la posición de los elementos.", falsa: true }, { texto: "Incluyen a Burbuja y Quicksort.", falsa: false }], explicacion: "Falso: justamente permutan los pares que no cumplen el orden." }
+          ],
+          ev08: { pregunta: "¿Hasta cuántos elementos (umbral de ejemplo en 5.5) resultan prácticos los métodos elementales?", min: 100, max: 2000, step: 50, correcta: 1000, unidad: "elementos", explicacion: "La unidad menciona como ejemplo menos de 1000 elementos." }
+        }
+      },
+      {
+        id: "m2", num: 2, titulo: "Método de la burbuja",
+        resumen: "Comparar vecinos e intercambiarlos hasta que los grandes se hunden.",
+        fuenteRef: "Punto 5.2 (pp. 131–134)", minutos: 30,
+        objetivos: [
+          "Describir una pasada del método y qué se logra con ella.",
+          "Calcular cuántas comparaciones y pasadas necesita para N elementos.",
+          "Intercambiar dos valores usando una variable auxiliar.",
+          "Reconocer los dos inconvenientes del método."
+        ],
+        teoria: [
+          { subtitulo: "Mecánica de una pasada", parrafos: ["Compara **elementos adyacentes** (`a[i]` con `a[i+1]`) de izquierda a derecha y los intercambia si están desordenados. En orden ascendente, los valores chicos burbujean al inicio y **el mayor se hunde hasta la última posición** al terminar la primera pasada."], ejemplo: "En [40, 21, 4, 9, 10, 35], tras la pasada 1 (5 comparaciones) queda [21, 4, 9, 10, 35, 40]. Tras la pasada 2 (4 comparaciones) queda [4, 9, 10, 21, 35, 40]." },
+          { subtitulo: "Variable auxiliar y conteo", parrafos: ["Para permutar sin perder datos se usa `aux`: `aux = a[i]`, `a[i] = a[i+1]`, `a[i+1] = aux`. Para `N` elementos hace **N − 1 pasadas** y en cada pasada `j` efectúa **`N − j` comparaciones** (`15` comparaciones y `8` intercambios para `N = 6`)."], codigo: "Para j Desde 1 Hasta n - 1\n  Para i Desde 0 Hasta n - 1 - j\n    Si (a[i] > a[i+1]) Entonces\n      aux = a[i]\n      a[i] = a[i+1]\n      a[i+1] = aux\n    FinSi\n  FinPara\nFinPara" },
+          { subtitulo: "Los dos inconvenientes del método", parrafos: ["1. El límite de comparaciones solo disminuye de a una unidad por pasada aunque hayan quedado varios elementos ordenados al final.", "2. No detecta si el arreglo ya quedó ordenado en pasadas intermedias (en el ejemplo hace 3 pasadas innecesarias después de la segunda)."] }
+        ],
+        evaluaciones: {
+          ev01: [
+            { pregunta: "¿Qué queda asegurado al terminar la primera pasada de la burbuja en orden ascendente?", opciones: ["El elemento mayor queda ubicado en la última posición", "El elemento menor queda en la última posición", "Todo el arreglo queda ordenado", "No se realiza ningún intercambio"], correcta: 0, explicacion: "El mayor valor es arrastrado hasta a[N-1]." },
+            { pregunta: "Para N = 6 elementos, ¿cuántas pasadas y comparaciones hace la burbuja simple?", opciones: ["5 pasadas y 15 comparaciones", "6 pasadas y 15 comparaciones", "5 pasadas y 11 comparaciones", "3 pasadas y 8 comparaciones"], correcta: 0, explicacion: "N − 1 = 5 pasadas y 5 + 4 + 3 + 2 + 1 = 15 comparaciones." }
+          ],
+          ev02: [
+            { afirmacion: "Sin variable auxiliar se pierde uno de los dos valores al intercambiar.", correcta: true, explicacion: "Verdadero: aux resguarda a[i] antes de sobrescribirlo." },
+            { afirmacion: "En [40, 21, 4, 9, 10, 35] la burbuja realiza 8 intercambios.", correcta: true, explicacion: "Verdadero: 5 intercambios en la pasada 1 y 3 en la pasada 2." },
+            { afirmacion: "La burbuja simple corta apenas detecta una pasada sin cambios.", correcta: false, explicacion: "Falso: ese corte temprano pertenece a la burbuja mejorada." }
+          ],
+          ev03: [
+            { id: "p1", termino: "Variable aux", definicion: "Resguarda temporalmente un valor durante el intercambio." },
+            { id: "p2", termino: "Pasada 1 (N=6)", definicion: "Realiza 5 comparaciones y ubica el 40 al final." },
+            { id: "p3", termino: "N − 1 pasadas", definicion: "Cantidad fija de recorridas de la burbuja simple." },
+            { id: "p4", termino: "Inconveniente 2", definicion: "Ejecutar pasadas extra cuando el arreglo ya está ordenado." }
+          ],
+          ev04: { texto: "La burbuja compara pares [0], intercambia usando una variable [1] y ejecuta siempre N − 1 [2] completas.", huecos: ["adyacentes", "auxiliar", "pasadas"], banco: ["adyacentes", "auxiliar", "pasadas", "cota", "desplazamientos", "min"], explicacion: "Compara a[i] con a[i+1] usando aux durante N − 1 pasadas." },
+          ev05: { palabras: [{ num: 1, direccion: "H", fila: 0, col: 0, palabra: "BURBUJA", pista: "Método donde los grandes se hunden." }, { num: 2, direccion: "V", fila: 0, col: 3, palabra: "BUCLE", pista: "Estructura repetitiva Para." }, { num: 3, direccion: "H", fila: 2, col: 0, palabra: "AUX", pista: "Variable temporal de intercambio." }] },
+          ev06: [{ desordenada: "A D A S A P", correcta: "PASADA", pista: "Recorrida completa de vecinos." }, { desordenada: "L I A R I X U A", correcta: "AUXILIAR", pista: "Variable que evita perder un dato." }],
+          ev07: [
+            { termino: "Burbuja en [40, 21, 4, 9, 10, 35]", opciones: [{ texto: "Realiza 15 comparaciones y 8 intercambios.", falsa: false }, { texto: "Queda ordenado al terminar la pasada 2.", falsa: false }, { texto: "Necesita 6 pasadas para terminar.", falsa: true }], explicacion: "Falso: realiza N − 1 = 5 pasadas." },
+            { termino: "Intercambio de variables", opciones: [{ texto: "Requiere 3 asignaciones con aux.", falsa: false }, { texto: "Puede hacerse con una sola asignación a[i] = a[i+1].", falsa: true }, { texto: "Permuta elementos adyacentes desordenados.", falsa: false }], explicacion: "Falso: una sola asignación destruye el valor previo de a[i]." }
+          ],
+          ev08: { pregunta: "¿Cuántas comparaciones realiza la burbuja simple en [40, 21, 4, 9, 10, 35]?", min: 5, max: 30, step: 1, correcta: 15, unidad: "comparaciones", explicacion: "5 + 4 + 3 + 2 + 1 = 15 comparaciones." }
+        }
+      },
+      {
+        id: "m3", num: 3, titulo: "Método de la burbuja mejorado",
+        resumen: "Dos variables, cota y k, que evitan comparaciones de más.",
+        fuenteRef: "Punto 5.2, «Método de la Burbuja Mejorado» (pp. 134–136)", minutos: 30,
+        objetivos: [
+          "Explicar las dos optimizaciones del método.",
+          "Describir la doble función de la variable k y el papel de la cota.",
+          "Realizar la traza de cota y k sobre un arreglo.",
+          "Comparar la cantidad de pasadas y comparaciones con la burbuja simple."
+        ],
+        teoria: [
+          { subtitulo: "Las dos optimizaciones y las variables cota y k", parrafos: ["1. **`cota`:** guarda el índice del último intercambio realizado para que la siguiente pasada solo llegue hasta `cota - 1`, evitando revisar el tramo derecho ya ordenado.", "2. **`k` (doble función):** se inicializa en `-1` al comenzar cada pasada. Si hubo cambios guarda el índice `i` para actualizar `cota = k`; si conserva `-1` al terminar, actúa como **bandera** e interrumpe el ciclo `Mientras (k != -1)`."], codigo: "cota = n - 1\nk = 1\nMientras (k != -1)\n  k = -1\n  Para i Desde 0 Hasta cota - 1\n    Si (a[i] > a[i+1]) Entonces\n      aux = a[i]; a[i] = a[i+1]; a[i+1] = aux\n      k = i\n    FinSi\n  FinPara\n  cota = k\nFinMientras" },
+          { subtitulo: "Traza de ejemplo y Actividad 14", parrafos: ["En `[40, 21, 4, 9, 10, 35]` realiza **3 pasadas** y **11 comparaciones** (`cota` pasa `5 → 4 → 2 → -1`), ahorrando 2 pasadas y 4 comparaciones frente a la burbuja simple.", "En la **Actividad 14** (`[34, 14, 26, 15, 98, 90, 125, 429, 537, 650]`), termina también en apenas **3 pasadas** (`cota`: `9 → 4 → 1 → -1`, total 14 comparaciones)."] }
+        ],
+        evaluaciones: {
+          ev01: [
+            { pregunta: "¿Cuál es la doble función de la variable k?", opciones: ["Registrar el último intercambio (para cota) y actuar como bandera (-1) si no hubo cambios", "Contar el total de comparaciones y guardar el mínimo", "Almacenar el tamaño N del arreglo y el valor auxiliar", "Indicar el primer índice del arreglo y el orden descendente"], correcta: 0, explicacion: "k actualiza cota cuando hay intercambios y detiene el Mientras si queda en -1." },
+            { pregunta: "¿Cuántas pasadas y comparaciones hace la burbuja mejorada en [40, 21, 4, 9, 10, 35]?", opciones: ["3 pasadas y 11 comparaciones", "5 pasadas y 15 comparaciones", "2 pasadas y 9 comparaciones", "3 pasadas y 15 comparaciones"], correcta: 0, explicacion: "Hace 5 + 4 + 2 = 11 comparaciones en 3 pasadas." }
+          ],
+          ev02: [
+            { afirmacion: "Al iniciar cada pasada, k se reinicia en -1.", correcta: true, explicacion: "Verdadero: si termina en -1 significa que no hubo intercambios." },
+            { afirmacion: "En el ejemplo de 6 elementos, cota pasa de 4 a 2 al terminar la segunda pasada.", correcta: true, explicacion: "Verdadero: el último cambio de la segunda pasada ocurre en i = 2." },
+            { afirmacion: "En la Actividad 14 el algoritmo necesita 9 pasadas para detenerse.", correcta: false, explicacion: "Falso: se detiene en 3 pasadas." }
+          ],
+          ev03: [
+            { id: "p1", termino: "cota = n - 1", definicion: "Límite inicial de comparaciones antes de la primera pasada." },
+            { id: "p2", termino: "k = -1", definicion: "Bandera que detiene el ciclo Mientras cuando no hubo cambios." },
+            { id: "p3", termino: "cota = k", definicion: "Recorta el límite de recorrido hasta el último intercambio." },
+            { id: "p4", termino: "3 pasadas", definicion: "Total de recorridas tanto en el ejemplo como en la Actividad 14." }
+          ],
+          ev04: { texto: "En la burbuja mejorada, [0] se reinicia en -1 en cada pasada; guarda la posición del último cambio para actualizar [1] y detiene el ciclo [2] si no hubo permutaciones.", huecos: ["k", "cota", "Mientras"], banco: ["k", "cota", "Mientras", "min", "valor", "aux"], explicacion: "k y cota trabajan juntos para recortar y detener el ciclo Mientras." },
+          ev05: { palabras: [{ num: 1, direccion: "H", fila: 0, col: 0, palabra: "COTA", pista: "Límite superior de desorden." }, { num: 2, direccion: "V", fila: 0, col: 2, palabra: "TRAZA", pista: "Seguimiento de variables pasada a pasada." }, { num: 3, direccion: "H", fila: 2, col: 0, palabra: "BANDERA", pista: "Rol de k cuando vale -1." }] },
+          ev06: [{ desordenada: "T O C A", correcta: "COTA", pista: "Variable que limita el ciclo Para." }, { desordenada: "Z A T R A", correcta: "TRAZA", pista: "Tabla de seguimiento del algoritmo." }],
+          ev07: [
+            { termino: "Actividad 14 ([34, 14, 26, 15, 98, 90, 125, 429, 537, 650])", opciones: [{ texto: "Cota comienza en 9 y tras la pasada 1 vale 4.", falsa: false }, { texto: "Termina en 3 pasadas.", falsa: false }, { texto: "Necesita 45 comparaciones.", falsa: true }], explicacion: "Falso: solo realiza 9 + 4 + 1 = 14 comparaciones." },
+            { termino: "Burbuja mejorada vs. simple", opciones: [{ texto: "Ambas realizan 8 intercambios en el ejemplo.", falsa: false }, { texto: "La mejorada hace más comparaciones que la simple.", falsa: true }, { texto: "La mejorada ahorra 2 pasadas en el ejemplo.", falsa: false }], explicacion: "Falso: reduce las comparaciones de 15 a 11." }
+          ],
+          ev08: { pregunta: "¿Cuántas comparaciones realiza la burbuja mejorada sobre [40, 21, 4, 9, 10, 35]?", min: 5, max: 20, step: 1, correcta: 11, unidad: "comparaciones", explicacion: "5 + 4 + 2 = 11 comparaciones." }
+        }
+      },
+      {
+        id: "m4", num: 4, titulo: "Método de selección",
+        resumen: "Buscar el más pequeño de los que quedan y ponerlo en su lugar.",
+        fuenteRef: "Punto 5.3 (pp. 136–137)", minutos: 30,
+        objetivos: [
+          "Describir los pasos del método de selección.",
+          "Seguir una traza indicando los valores de las variables i, j y min.",
+          "Calcular cuántas pasadas, comparaciones e intercambios necesita.",
+          "Comparar su cantidad de intercambios con la de la burbuja."
+        ],
+        teoria: [
+          { subtitulo: "Búsqueda del mínimo y único intercambio por pasada", parrafos: ["En cada pasada `i` (de `0` a `n - 2`), asume `min = i` y recorre `j` desde `i + 1` hasta `n - 1`. Si `a[j] < a[min]`, actualiza `min = j`. Al cerrar el ciclo `j`, intercambia `a[i]` con `a[min]`.", "Realiza **N − 1 pasadas** (`5`) y **15 comparaciones**, pero reduce los intercambios a solo **4** en el ejemplo (la mitad que la burbuja)."], codigo: "Para i Desde 0 Hasta n - 2\n  min = i\n  Para j Desde i + 1 Hasta n - 1\n    Si (a[j] < a[min]) Entonces\n      min = j\n    FinSi\n  FinPara\n  aux = a[i]; a[i] = a[min]; a[min] = aux\nFinPara" }
+        ],
+        evaluaciones: {
+          ev01: [
+            { pregunta: "¿Qué guarda la variable min en el método de selección?", opciones: ["El índice del menor elemento encontrado en el tramo restante", "El valor del elemento más grande", "La cantidad de pasadas completadas", "El resultado de restar a[j] - a[i]"], correcta: 0, explicacion: "min almacena la posición donde se ubica el mínimo para intercambiarlo al final del ciclo j." },
+            { pregunta: "¿Cuántos intercambios efectivos realiza selección en [40, 21, 4, 9, 10, 35]?", opciones: ["4 intercambios", "8 intercambios", "15 intercambios", "0 intercambios"], correcta: 0, explicacion: "Realiza 4 intercambios efectivos (en i = 3 el 21 ya está en su lugar)." }
+          ],
+          ev02: [
+            { afirmacion: "Selección realiza 15 comparaciones en el ejemplo de 6 elementos.", correcta: true, explicacion: "Verdadero: 5 + 4 + 3 + 2 + 1 = 15 comparaciones." },
+            { afirmacion: "Selección realiza el doble de intercambios que la burbuja.", correcta: false, explicacion: "Falso: realiza la mitad (4 frente a 8)." },
+            { afirmacion: "El ciclo externo i va desde 0 hasta n - 2.", correcta: true, explicacion: "Verdadero: al ubicar los primeros N − 1 elementos, el último queda ordenado." }
+          ],
+          ev03: [
+            { id: "p1", termino: "min = i", definicion: "Asume inicialmente que el menor está en la posición i." },
+            { id: "p2", termino: "a[j] < a[min]", definicion: "Actualiza min cuando encuentra un elemento aún más pequeño." },
+            { id: "p3", termino: "4 intercambios", definicion: "Permutaciones efectivas en el ejemplo de referencia." },
+            { id: "p4", termino: "5 pasadas", definicion: "Cantidad de iteraciones del bucle externo para N = 6." }
+          ],
+          ev04: { texto: "En cada pasada i, selección inicia [0] en i, busca con [1] hasta n - 1 y efectúa un único [2] al cerrar el ciclo interno.", huecos: ["min", "j", "intercambio"], banco: ["min", "j", "intercambio", "cota", "k", "valor"], explicacion: "min guarda el índice del menor mientras j explora el resto del arreglo." },
+          ev05: { palabras: [{ num: 1, direccion: "H", fila: 0, col: 0, palabra: "SELECCION", pista: "Método que elige el menor en cada pasada." }, { num: 2, direccion: "V", fila: 0, col: 4, palabra: "CINCO", pista: "Pasadas para 6 elementos." }, { num: 3, direccion: "H", fila: 2, col: 2, palabra: "MIN", pista: "Índice del menor elemento." }] },
+          ev06: [{ desordenada: "N O I C C E L E S", correcta: "SELECCION", pista: "Algoritmo con pocos intercambios." }, { desordenada: "O M I N I M", correcta: "MINIMO", pista: "Elemento buscado en cada recorrida." }],
+          ev07: [
+            { termino: "Método de selección", opciones: [{ texto: "Hace 15 comparaciones para N = 6.", falsa: false }, { texto: "Intercambia en cada comparación positiva dentro del ciclo j.", falsa: true }, { texto: "Deja ordenado un elemento nuevo al final de cada pasada.", falsa: false }], explicacion: "Falso: solo intercambia una vez al finalizar el bucle j." },
+            { termino: "Traza de selección en el ejemplo", opciones: [{ texto: "Tras pasada 1: [4, 21, 40, 9, 10, 35].", falsa: false }, { texto: "Tras pasada 2: [4, 9, 40, 21, 10, 35].", falsa: false }, { texto: "Tras pasada 1: [21, 4, 9, 10, 35, 40].", falsa: true }], explicacion: "Falso: ese estado corresponde a la pasada 1 de la burbuja." }
+          ],
+          ev08: { pregunta: "¿Cuántos intercambios efectivos realiza selección sobre [40, 21, 4, 9, 10, 35]?", min: 0, max: 15, step: 1, correcta: 4, unidad: "intercambios", explicacion: "Realiza 4 intercambios efectivos." }
+        }
+      },
+      {
+        id: "m5", num: 5, titulo: "Método de inserción directa",
+        resumen: "Tomar cada elemento e insertarlo entre los anteriores, ya ordenados.",
+        fuenteRef: "Punto 5.4 (pp. 138–139) y punto 5.5 (p. 140)", minutos: 35,
+        objetivos: [
+          "Explicar cómo se inserta un elemento entre los anteriores ya ordenados.",
+          "Seguir la traza de las variables valor y j.",
+          "Describir para qué sirve la variable valor en el algoritmo.",
+          "Comparar los cuatro métodos estudiados sobre el mismo arreglo."
+        ],
+        teoria: [
+          { subtitulo: "Inserción en el subarreglo izquierdo y variable valor", parrafos: ["Parte de `i = 1` asumiendo `a[0]` ordenado. Guarda `valor = a[i]` para no perderlo y retrocede `j = i - 1` mientras `j >= 0` y `valor < a[j]`, corriendo los mayores hacia la derecha (`a[j + 1] = a[j]`). Finalmente inserta `a[j + 1] = valor`.", "En `[40, 21, 4, 9, 10, 35]` hace **5 pasadas**, **11 comparaciones**, **0 intercambios** y **8 desplazamientos**."], codigo: "Para i Desde 1 Hasta n - 1\n  valor = a[i]\n  j = i - 1\n  Mientras ((j >= 0) y (valor < a[j]))\n    a[j + 1] = a[j]\n    j = j - 1\n  FinMientras\n  a[j + 1] = valor\nFinPara" }
+        ],
+        evaluaciones: {
+          ev01: [
+            { pregunta: "¿Para qué sirve la variable valor en inserción directa?", opciones: ["Resguardar a[i] mientras los elementos mayores se desplazan a la derecha", "Guardar el índice del menor elemento", "Contar las pasadas restantes", "Almacenar la cota superior"], correcta: 0, explicacion: "Evita que a[i] se pierda cuando a[j] se corre a a[j + 1]." },
+            { pregunta: "¿Cuántos desplazamientos y comparaciones hace inserción directa en [40, 21, 4, 9, 10, 35]?", opciones: ["11 comparaciones y 8 desplazamientos", "15 comparaciones y 8 intercambios", "11 comparaciones y 4 intercambios", "8 comparaciones y 11 desplazamientos"], correcta: 0, explicacion: "Hace 11 comparaciones y 8 desplazamientos (0 intercambios)." }
+          ],
+          ev02: [
+            { afirmacion: "El ciclo externo de inserción directa inicia en i = 1.", correcta: true, explicacion: "Verdadero: a[0] se toma como primer elemento ya ordenado." },
+            { afirmacion: "Al terminar la pasada 2 (i = 2) en el ejemplo, el arreglo queda [4, 21, 40, 9, 10, 35].", correcta: true, explicacion: "Verdadero: el 4 se inserta en a[0] desplazando 40 y 21." },
+            { afirmacion: "Inserción directa realiza 8 intercambios completos con variable aux.", correcta: false, explicacion: "Falso: realiza 0 intercambios y 8 desplazamientos." }
+          ],
+          ev03: [
+            { id: "p1", termino: "valor = a[i]", definicion: "Copia del elemento que se insertará en el tramo ordenado." },
+            { id: "p2", termino: "a[j + 1] = a[j]", definicion: "Desplazamiento hacia la derecha de elementos mayores." },
+            { id: "p3", termino: "a[j + 1] = valor", definicion: "Ubicación definitiva al salir del ciclo Mientras." },
+            { id: "p4", termino: "8 desplazamientos", definicion: "Total de corrimientos en el ejemplo de referencia." }
+          ],
+          ev04: { texto: "Inserción directa guarda a[i] en [0], decrementa [1] corriendo los elementos mayores hacia la [2] e inserta el dato en a[j + 1].", huecos: ["valor", "j", "derecha"], banco: ["valor", "j", "derecha", "izquierda", "min", "cota"], explicacion: "Resguarda valor, desplaza a la derecha con j y coloca valor en su sitio." },
+          ev05: { palabras: [{ num: 1, direccion: "H", fila: 0, col: 0, palabra: "INSERCION", pista: "Método que ordena como cartas en la mano." }, { num: 2, direccion: "V", fila: 0, col: 4, palabra: "VALOR", pista: "Variable que guarda a[i]." }, { num: 3, direccion: "H", fila: 3, col: 1, palabra: "DERECHA", pista: "Dirección del desplazamiento." }] },
+          ev06: [{ desordenada: "N O I C R E S N I", correcta: "INSERCION", pista: "Método elemental con desplazamientos." }, { desordenada: "R O L A V", correcta: "VALOR", pista: "Copia temporal de a[i]." }],
+          ev07: [
+            { termino: "Comparación de los 4 métodos en [40, 21, 4, 9, 10, 35]", opciones: [{ texto: "Burbuja mejorada e Inserción directa hacen 11 comparaciones.", falsa: false }, { texto: "Selección hace 4 intercambios.", falsa: false }, { texto: "Inserción directa hace 8 intercambios y 0 desplazamientos.", falsa: true }], explicacion: "Falso: es al revés (0 intercambios y 8 desplazamientos)." },
+            { termino: "Bucle Mientras en Inserción directa", opciones: [{ texto: "Evalúa (j >= 0) y (valor < a[j]).", falsa: false }, { texto: "Incrementa j en cada paso.", falsa: true }, { texto: "Se detiene al encontrar un elemento menor o igual a valor.", falsa: false }], explicacion: "Falso: decrementa j (j = j - 1)." }
+          ],
+          ev08: { pregunta: "¿Cuántos desplazamientos realiza inserción directa sobre [40, 21, 4, 9, 10, 35]?", min: 0, max: 16, step: 1, correcta: 8, unidad: "desplazamientos", explicacion: "1 + 2 + 2 + 2 + 1 = 8 desplazamientos." }
+        }
+      }
+    ],
+    asistenteTemas: [
+      { id: "t01", etiqueta: "Temas de la unidad", titulo: "Temas de la unidad", keywords: ["temas", "unidad", "programa"], respuesta: "### Temas de la Unidad 5: Ordenamiento\n\n* **Módulo 1:** Fundamentos, ordenación interna vs. externa y clasificación.\n* **Módulo 2:** Método de la burbuja, variable auxiliar y conteo.\n* **Módulo 3:** Burbuja mejorada con `cota` y `k`.\n* **Módulo 4:** Método de selección (`i`, `j`, `min`).\n* **Módulo 5:** Inserción directa (`valor`, `j` y desplazamientos)." },
+      { id: "t02", etiqueta: "¿Qué es ordenar?", titulo: "¿Qué es ordenar y para qué sirve?", keywords: ["que es ordenar", "para que sirve"], respuesta: "### ¿Qué es ordenar y para qué sirve?\n\nOrdenar es reorganizar los elementos de un arreglo en una secuencia definida según un criterio para **facilitar las búsquedas** y generar listados claros." },
+      { id: "t03", etiqueta: "Interna vs. externa", titulo: "Ordenación interna y externa", keywords: ["interna", "externa", "memoria"], respuesta: "### Ordenación interna vs. externa\n\n| Tipo | Ubicación | Acceso |\n| --- | --- | --- |\n| **Interna** | Memoria principal (RAM) | Directo/aleatorio, tiempo constante |\n| **Externa** | Almacenamiento secundario | Más lento, depende de la última posición |" },
+      { id: "t04", etiqueta: "Criterios de orden", titulo: "Criterios de orden: ascendente, descendente, alfabético", keywords: ["criterio", "ascendente", "descendente", "alfabetico"], respuesta: "### Criterios de orden\n\n* **Ascendente:** de menor a mayor.\n* **Descendente:** de mayor a menor.\n* **Tipos:** numérico, alfabético o alfanumérico." },
+      { id: "t05", etiqueta: "Tipos de métodos", titulo: "Tipos de algoritmos: intercambio, inserción y selección", keywords: ["tipos", "intercambio", "insercion", "seleccion"], respuesta: "### Tres tipos de algoritmos\n\n1. **Intercambio:** compara de a dos y permuta.\n2. **Inserción:** ubica cada elemento entre los anteriores ya ordenados.\n3. **Selección:** elige el menor (o mayor) y lo coloca en su posición definitiva." },
+      { id: "t06", etiqueta: "Tabla 5.1", titulo: "Tabla 5.1: algoritmos clasificados por tipo", keywords: ["tabla 5.1", "hashing"], respuesta: "### Tabla 5.1\n\n* **Intercambio:** Burbuja, Quicksort.\n* **Selección:** Selección directa.\n* **Inserción:** Inserción directa, Inserción binaria, Shell.\n* **Otros:** Hashing (y Fusión en 5.5)." },
+      { id: "t07", etiqueta: "Método de la burbuja", titulo: "Método de la burbuja", keywords: ["burbuja", "adyacentes"], respuesta: "### Método de la burbuja\n\nCompara pares adyacentes `a[i]` y `a[i+1]`. En cada pasada el elemento mayor se hunde hasta el final. En `[40, 21, 4, 9, 10, 35]` hace **5 pasadas, 15 comparaciones y 8 intercambios**." },
+      { id: "t08", etiqueta: "Conteo de la burbuja", titulo: "Cuántas pasadas y comparaciones hace la burbuja", keywords: ["cuantas pasadas", "cuantas comparaciones", "conteo"], respuesta: "### Conteo en la burbuja simple\n\nPara $N$ elementos:\n* **Pasadas:** $N - 1$.\n* **Comparaciones totales:** $\\frac{N(N-1)}{2}$." },
+      { id: "t09", etiqueta: "Variable auxiliar", titulo: "Intercambiar dos valores con una variable auxiliar", keywords: ["aux", "auxiliar", "intercambiar"], respuesta: "### Intercambio con `aux`\n\n```\naux = a[i]\na[i] = a[i+1]\na[i+1] = aux\n```" },
+      { id: "t10", etiqueta: "Inconvenientes de la burbuja", titulo: "Los dos inconvenientes de la burbuja simple", keywords: ["inconvenientes", "desventajas"], respuesta: "### Dos inconvenientes\n\n1. Baja el límite de comparaciones solo en 1 por pasada.\n2. No detecta si el arreglo ya quedó ordenado en pasadas intermedias." },
+      { id: "t11", etiqueta: "Burbuja mejorada", titulo: "Método de la burbuja mejorada", keywords: ["burbuja mejorada", "optimizada"], respuesta: "### Burbuja mejorada\n\nUsa `cota` (último cambio) y `k` (bandera `-1`) para recortar pasadas y detenerse apenas no haya cambios. En el ejemplo hace **3 pasadas y 11 comparaciones**." },
+      { id: "t12", etiqueta: "Variables cota y k", titulo: "Las variables cota y k", keywords: ["cota", "variable k"], respuesta: "### `cota` y `k`\n\n* **`cota`:** indica hasta dónde sigue desordenado el arreglo.\n* **`k`:** guarda el índice del último cambio y sirve de bandera (`-1`) si no hubo cambios." },
+      { id: "t13", etiqueta: "Traza del ejemplo", titulo: "Traza de cota y k con el ejemplo", keywords: ["traza del ejemplo", "40 21 4"], respuesta: "### Traza en `[40, 21, 4, 9, 10, 35]`\n\n* **Pasada 1:** `cota=5`, `k: -1→0→1→2→3→4`, 5 comp. → `cota=4`.\n* **Pasada 2:** `cota=4`, `k: -1→0→1→2`, 4 comp. → `cota=2`.\n* **Pasada 3:** `cota=2`, `k: -1`, 2 comp. → Detiene." },
+      { id: "t14", etiqueta: "Actividad 14", titulo: "Actividad 14: traza con otro arreglo", keywords: ["actividad 14", "34 14 26"], respuesta: "### Actividad 14: `[34, 14, 26, 15, 98, 90, 125, 429, 537, 650]`\n\n* **Pasada 1:** `cota=9`, `k: -1→0→1→2→4` (9 comp.) → `cota=4`.\n* **Pasada 2:** `cota=4`, `k: -1→1` (4 comp.) → `cota=1`.\n* **Pasada 3:** `cota=1`, `k: -1` (1 comp.) → Se detiene en **3 pasadas**." },
+      { id: "t15", etiqueta: "Método de selección", titulo: "Método de selección", keywords: ["seleccion", "min"], respuesta: "### Método de selección\n\nBusca el índice `min` del menor elemento restante y lo intercambia una vez por pasada. En el ejemplo hace **5 pasadas, 15 comparaciones y 4 intercambios**." },
+      { id: "t16", etiqueta: "Inserción directa", titulo: "Método de inserción directa", keywords: ["insercion", "valor", "desplazamientos"], respuesta: "### Inserción directa\n\nGuarda `valor = a[i]`, desplaza mayores a la derecha e inserta en `a[j+1]`. En el ejemplo hace **5 pasadas, 11 comparaciones, 0 intercambios y 8 desplazamientos**." },
+      { id: "t17", etiqueta: "Comparar métodos", titulo: "Comparación de los métodos", keywords: ["comparar", "comparacion"], respuesta: "### Comparación en `[40, 21, 4, 9, 10, 35]`\n\n* **Burbuja:** 15 comp, 8 interc, 0 desp, 5 pas.\n* **Burbuja mejorada:** 11 comp, 8 interc, 0 desp, 3 pas.\n* **Selección:** 15 comp, 4 interc, 0 desp, 5 pas.\n* **Inserción directa:** 11 comp, 0 interc, 8 desp, 5 pas." },
+      { id: "t18", etiqueta: "Elementales y no elementales", titulo: "Métodos elementales y no elementales", keywords: ["elementales", "no elementales"], respuesta: "### Elementales vs. no elementales\n\nLos elementales (Burbujeo, Selección, Inserción) son simples y útiles para menos de 1000 elementos; los no elementales (Shell, Quick Sort, Fusión) son más rápidos para grandes volúmenes." },
+      { id: "t19", etiqueta: "Métodos no elementales", titulo: "Shell, Quick Sort y Fusión", keywords: ["shell", "quick sort", "fusion"], respuesta: "### Métodos no elementales\n\n**Shell**, **Quick Sort** y **Fusión** emplean técnicas avanzadas (como recursividad) y se estudian en cursos superiores." },
+      { id: "t20", etiqueta: "Arreglos", titulo: "Arreglos e índices", keywords: ["arreglo", "indices"], respuesta: "### Arreglos e índices\n\nUn arreglo unidimensional de tamaño `N` se indexa desde `0` hasta `N - 1` en memoria principal." },
+      { id: "t21", etiqueta: "Ordenar y buscar", titulo: "Ordenar para buscar mejor", keywords: ["buscar", "busqueda"], respuesta: "### Ordenar para buscar mejor\n\nTener los datos ordenados evita recorridas secuenciales completas en cada consulta." },
+      { id: "t22", etiqueta: "Eficiencia", titulo: "Eficiencia y notación de complejidad", keywords: ["eficiencia", "complejidad"], respuesta: "### Eficiencia\n\nLos métodos elementales realizan hasta $N(N-1)/2$ comparaciones, por lo que convienen para arreglos pequeños o medianos." },
+      { id: "t23", etiqueta: "Cómo hacer una traza", titulo: "Cómo hacer una traza", keywords: ["hacer traza", "como hacer una traza"], respuesta: "### Cómo hacer una traza\n\nRegistrá en una tabla el número de pasada, el valor de cada variable (`i`, `j`, `min`, `valor`, `cota`, `k`) y el estado del arreglo tras cada cambio." },
+      { id: "t24", etiqueta: "Pseudocódigo", titulo: "El pseudocódigo: Para, Mientras y Si", keywords: ["pseudocodigo", "para", "mientras", "si"], respuesta: "### Pseudocódigo\n\nUsa `Comienzo`/`Fin`, ciclos `Para i Desde ... Hasta ...`, `Mientras (condición)` y condicionales `Si ... Entonces ... FinSi`." },
+      { id: "t25", etiqueta: "Bibliografía", titulo: "Bibliografía de la unidad", keywords: ["bibliografia", "libros"], respuesta: "### Bibliografía\n\nConsultá las 10 fuentes verificadas en la pestaña **Fuentes** (Braunstein, Brassard, Joyanes Aguilar, Polya, Deitel, entre otros)." }
+    ]
+  };
+
+  /* ESTADO Y PERSISTENCIA */
+  const STORAGE_KEY = "u5_ordenamiento_progreso_v2";
+  let estado = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"tema":"dark","puntajes":{}}');
+  function guardarEstado() { localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); actualizarBadgeProgreso(); }
+  function aplicarTema(t) {
+    estado.tema = t;
+    document.documentElement.setAttribute("data-theme", t);
+    document.getElementById("btnTema").textContent = t === "dark" ? "Tema: Oscuro" : "Tema: Claro";
+    guardarEstado();
+  }
+  function actualizarBadgeProgreso() {
+    const resueltas = Object.values(estado.puntajes).filter(v => v && v.completada).length;
+    document.getElementById("badgeProgreso").textContent = `${resueltas} / 40 resueltas`;
+  }
+  function puntajeModulo(mId) {
+    const ids = ["ev01","ev02","ev03","ev04","ev05","ev06","ev07","ev08"];
+    let sum = 0, done = 0;
+    ids.forEach(ev => {
+      const reg = estado.puntajes[`${mId}_${ev}`];
+      if (reg && reg.completada) { sum += reg.puntaje; done++; }
+    });
+    return { promedio: Math.round(sum / 8), done };
+  }
+
+  /* MOTOR DE PASOS PARA EL LABORATORIO */
+  function generarPasos(arrInput, metodo, descendente) {
+    const arr = arrInput.map(v => typeof v === "number" ? v : String(v));
+    const n = arr.length;
+    const cmp = (a, b) => descendente ? (a < b) : (a > b);
+    const cmpLt = (a, b) => descendente ? (a > b) : (a < b);
+    const steps = [];
+    let pasadas = 0, comparaciones = 0, intercambios = 0, desplazamientos = 0;
+    const snap = (desc, line, comp = [], swap = [], fixed = [], vars = {}) => {
+      steps.push({ arr: [...arr], desc, line, comp, swap, fixed: [...fixed], pasadas, comparaciones, intercambios, desplazamientos, vars: { ...vars } });
+    };
+
+    if (metodo === "burbuja") {
+      const fixed = [];
+      snap("Estado inicial del arreglo.", 0, [], [], fixed, {});
+      for (let j = 1; j <= n - 1; j++) {
+        pasadas++;
+        for (let i = 0; i <= n - 1 - j; i++) {
+          comparaciones++;
+          snap(`Pasada ${pasadas}: comparamos a[${i}] (${arr[i]}) con a[${i+1}] (${arr[i+1]}).`, 3, [i, i+1], [], fixed, { j, i });
+          if (cmp(arr[i], arr[i+1])) {
+            [arr[i], arr[i+1]] = [arr[i+1], arr[i]];
+            intercambios++;
+            snap(`Intercambiamos a[${i}] y a[${i+1}] usando aux.`, 5, [], [i, i+1], fixed, { j, i });
+          }
+        }
+        fixed.push(n - j);
+        snap(`Fin de la pasada ${pasadas}: posición ${n - j} queda ordenada.`, 8, [], [], fixed, { j });
+      }
+      fixed.push(0);
+      snap("Ordenamiento por burbuja finalizado.", 9, [], [], fixed, {});
+    } else if (metodo === "burbuja_mejorada") {
+      let cota = n - 1, k = 1;
+      const fixed = [];
+      snap(`Inicio: cota = ${cota}, k = 1.`, 1, [], [], fixed, { cota, k });
+      while (k !== -1) {
+        pasadas++;
+        k = -1;
+        snap(`Pasada ${pasadas}: reiniciamos k = -1, recorremos hasta cota - 1 (${cota - 1}).`, 3, [], [], fixed, { cota, k });
+        for (let i = 0; i <= cota - 1; i++) {
+          comparaciones++;
+          snap(`Comparamos a[${i}] (${arr[i]}) con a[${i+1}] (${arr[i+1]}).`, 5, [i, i+1], [], fixed, { cota, k, i });
+          if (cmp(arr[i], arr[i+1])) {
+            [arr[i], arr[i+1]] = [arr[i+1], arr[i]];
+            intercambios++;
+            k = i;
+            snap(`Intercambio en i = ${i}; actualizamos k = ${k}.`, 7, [], [i, i+1], fixed, { cota, k, i });
+          }
+        }
+        cota = k;
+        for (let idx = Math.max(0, cota + 1); idx < n; idx++) if (!fixed.includes(idx)) fixed.push(idx);
+        snap(`Fin de pasada ${pasadas}: cota = k (${cota}).`, 10, [], [], fixed, { cota, k });
+      }
+      snap("k quedó en -1: arreglo ordenado, el ciclo Mientras se detiene.", 11, [], [], Array.from({length:n},(_,idx)=>idx), { cota, k });
+    } else if (metodo === "seleccion") {
+      const fixed = [];
+      snap("Inicio del método de selección.", 0, [], [], fixed, {});
+      for (let i = 0; i <= n - 2; i++) {
+        pasadas++;
+        let min = i;
+        snap(`Pasada ${pasadas}: asumimos min = ${i} (${arr[min]}).`, 2, [i], [], fixed, { i, min });
+        for (let j = i + 1; j <= n - 1; j++) {
+          comparaciones++;
+          snap(`Comparamos a[${j}] (${arr[j]}) con a[min] (${arr[min]}).`, 4, [j, min], [], fixed, { i, j, min });
+          if (cmpLt(arr[j], arr[min])) {
+            min = j;
+            snap(`Nuevo mínimo encontrado en índice min = ${min} (${arr[min]}).`, 5, [min], [], fixed, { i, j, min });
+          }
+        }
+        if (min !== i) {
+          [arr[i], arr[min]] = [arr[min], arr[i]];
+          intercambios++;
+          snap(`Intercambiamos a[${i}] con a[${min}].`, 8, [], [i, min], fixed, { i, min });
+        } else {
+          snap(`a[${i}] ya era el mínimo; no requiere intercambio.`, 8, [], [], fixed, { i, min });
+        }
+        fixed.push(i);
+      }
+      fixed.push(n - 1);
+      snap("Selección completada.", 9, [], [], fixed, {});
+    } else if (metodo === "insercion") {
+      const fixed = [0];
+      snap("Inicio: consideramos a[0] ya ordenado.", 0, [], [], fixed, {});
+      for (let i = 1; i <= n - 1; i++) {
+        pasadas++;
+        const valor = arr[i];
+        let j = i - 1;
+        snap(`Pasada ${pasadas}: tomamos valor = a[${i}] (${valor}), j = ${j}.`, 2, [i], [], fixed, { i, j, valor });
+        while (j >= 0 && cmpLt(valor, arr[j])) {
+          comparaciones++;
+          arr[j + 1] = arr[j];
+          desplazamientos++;
+          snap(`valor (${valor}) < a[${j}] (${arr[j]}): desplazamos a[${j}] a la derecha.`, 5, [j], [j+1], fixed, { i, j, valor });
+          j--;
+        }
+        if (j >= 0) comparaciones++;
+        arr[j + 1] = valor;
+        if (!fixed.includes(i)) fixed.push(i);
+        snap(`Insertamos valor (${valor}) en a[${j + 1}].`, 8, [], [j+1], fixed, { i, j, valor });
+      }
+      snap("Inserción directa completada.", 9, [], [], fixed, {});
+    }
+    return steps;
+  }
+
+  const PSEUDOCODIGOS = {
+    burbuja: [
+      "void ordenar (entero a[n])",
+      "  Para j Desde 1 Hasta n - 1",
+      "    Para i Desde 0 Hasta n - 1 - j",
+      "      Si (a[i] > a[i+1]) Entonces",
+      "        aux = a[i]; a[i] = a[i+1]; a[i+1] = aux",
+      "      FinSi",
+      "    FinPara",
+      "  FinPara",
+      "Fin"
+    ],
+    burbuja_mejorada: [
+      "void ordenar (entero a[n])",
+      "  cota = n - 1; k = 1",
+      "  Mientras (k != -1)",
+      "    k = -1",
+      "    Para i Desde 0 Hasta cota - 1",
+      "      Si (a[i] > a[i+1]) Entonces",
+      "        aux = a[i]; a[i] = a[i+1]; a[i+1] = aux; k = i",
+      "      FinSi",
+      "    FinPara",
+      "    cota = k",
+      "  FinMientras",
+      "Fin"
+    ],
+    seleccion: [
+      "void ordenar (entero a[n])",
+      "  Para i Desde 0 Hasta n - 2",
+      "    min = i",
+      "    Para j Desde i + 1 Hasta n - 1",
+      "      Si (a[j] < a[min]) Entonces",
+      "        min = j",
+      "      FinSi",
+      "    FinPara",
+      "    aux = a[i]; a[i] = a[min]; a[min] = aux",
+      "  FinPara",
+      "Fin"
+    ],
+    insercion: [
+      "void ordenar (entero a[n])",
+      "  Para i Desde 1 Hasta n - 1",
+      "    valor = a[i]; j = i - 1",
+      "    Mientras ((j >= 0) y (valor < a[j]))",
+      "      a[j + 1] = a[j]",
+      "      j = j - 1",
+      "    FinMientras",
+      "    a[j + 1] = valor",
+      "  FinPara",
+      "Fin"
+    ]
+  };
+
+  /* RENDERIZADO DE VISTAS */
+  const app = document.getElementById("app");
+  let labState = { metodo: "burbuja", arr: [40, 21, 4, 9, 10, 35], desc: false, pasos: [], idx: 0, timer: null, vel: 700 };
+  let ev08Timer = null;
+
+  function renderInicio() {
+    app.innerHTML = `
+      <section class="card hero">
+        <div class="medallon" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 32 32">
+            <rect x="4" y="20" width="4" height="8" rx="1.5" fill="#5770ff"/>
+            <rect x="10" y="15" width="4" height="13" rx="1.5" fill="#f7db3b"/>
+            <rect x="16" y="10" width="4" height="18" rx="1.5" fill="#45ba7e"/>
+            <rect x="22" y="5" width="4" height="23" rx="1.5" fill="#33cc7d"/>
+          </svg>
+        </div>
+        <div style="flex:1; min-width:260px;">
+          <h1>Unidad 5: Ordenamiento</h1>
+          <p class="acento" style="font-weight:700; font-size:1.1rem; margin-top:0.25rem;">Algoritmos y Resolución de Problemas</p>
+          <p class="suave" style="margin-top:0.5rem;">Aprendé paso a paso cómo organizar arreglos en memoria principal, seguí las trazas de variables y poné a prueba cada algoritmo en el laboratorio interactivo.</p>
+          <div class="hero-actions">
+            <a href="#/ruta" class="btn-pill">Comenzar la Hoja de Ruta</a>
+            <a href="#/practica" class="btn-sec">Abrir el laboratorio</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-4">
+        <div class="card" style="text-align:center;"><div class="acento" style="font-size:2rem; font-weight:800;">5</div><div class="suave">Módulos guiados</div></div>
+        <div class="card" style="text-align:center;"><div class="acento" style="font-size:2rem; font-weight:800;">8</div><div class="suave">Tipos de evaluación</div></div>
+        <div class="card" style="text-align:center;"><div class="acento" style="font-size:2rem; font-weight:800;">40</div><div class="suave">Actividades interactivas</div></div>
+        <div class="card" style="text-align:center;"><div class="acento" style="font-size:2rem; font-weight:800;">4</div><div class="suave">Métodos en el laboratorio</div></div>
+      </section>
+
+      <section class="card">
+        <h2>¿De qué trata esta unidad?</h2>
+        <p>Ordenar un conjunto de datos consiste en disponer sus elementos en secuencia creciente o decreciente según un criterio numérico, alfabético o alfanumérico. Contar con un arreglo ordenado acelera las búsquedas y facilita la presentación de listados. A lo largo de cinco módulos vas a estudiar la diferencia entre ordenación interna y externa y vas a dominar los métodos elementales: <strong>Burbuja</strong>, <strong>Burbuja mejorado</strong>, <strong>Selección</strong> e <strong>Inserción directa</strong>.</p>
+      </section>
+
+      <section class="grid-3">
+        <div class="card">
+          <span class="tag-id">Familia 1</span>
+          <h3 style="margin-top:0.5rem;">Métodos de Intercambio</h3>
+          <p class="suave">Comparan pares de elementos adyacentes y los permutan usando una variable auxiliar hasta que los mayores se hunden al final. Incluye <strong>Burbuja</strong> y <strong>Burbuja mejorado</strong>.</p>
+        </div>
+        <div class="card">
+          <span class="tag-id">Familia 2</span>
+          <h3 style="margin-top:0.5rem;">Métodos de Selección</h3>
+          <p class="suave">Recorren el tramo no ordenado buscando el índice <code>min</code> del elemento más pequeño y lo ubican en su lugar definitivo con un único intercambio por pasada.</p>
+        </div>
+        <div class="card">
+          <span class="tag-id">Familia 3</span>
+          <h3 style="margin-top:0.5rem;">Métodos de Inserción</h3>
+          <p class="suave">Toman cada elemento en <code>valor</code> y desplazan hacia la derecha los elementos anteriores mayores hasta insertarlo en su posición exacta.</p>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderRuta() {
+    app.innerHTML = `
+      <section class="card">
+        <h1>Hoja de Ruta de Aprendizaje</h1>
+        <p class="suave">Recorré los cinco módulos en orden. Cada módulo incluye objetivos, desarrollo teórico con ejemplos y ocho actividades de evaluación con corrección inmediata.</p>
+      </section>
+      ${DATOS.modulos.map(m => {
+        const st = puntajeModulo(m.id);
+        return `
+          <article class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <span class="tag-id">Módulo ${m.num} · ${m.minutos} min</span>
+              <span class="acento" style="font-weight:700;">Puntaje: ${st.promedio} pts (${st.done}/8 actividades)</span>
+            </div>
+            <h2 style="margin-top:0.5rem;">${m.titulo}</h2>
+            <p>${m.resumen}</p>
+            <ul style="margin:0.65rem 0 1rem 1.25rem;" class="suave">
+              ${m.objetivos.map(o => `<li>${o}</li>`).join("")}
+            </ul>
+            <a href="#/ruta/${m.id}" class="btn-pill">Estudiar Módulo ${m.num}</a>
+          </article>
+        `;
+      }).join("")}
+    `;
+  }
+
+  function formatMdInline(txt) {
+    return txt.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, "<code>$1</code>");
+  }
+
+  function renderModuloDetalle(mId) {
+    const m = DATOS.modulos.find(x => x.id === mId);
+    if (!m) { renderRuta(); return; }
+    const st = puntajeModulo(m.id);
+    app.innerHTML = `
+      <div style="margin-bottom:0.85rem;"><a href="#/ruta" class="btn-sec">← Volver a la Hoja de Ruta</a></div>
+      <section class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem;">
+          <span class="tag-id">Módulo ${m.num} · ${m.minutos} min</span>
+          <span class="acento" style="font-weight:700;">Puntaje del módulo: ${st.promedio} / 100</span>
+        </div>
+        <h1 style="margin-top:0.4rem;">${m.titulo}</h1>
+        <p class="suave" style="margin-top:0.35rem;">${m.resumen}</p>
+        <div class="caja-didactica">
+          <strong class="titulo-caja">Objetivos de aprendizaje</strong>
+          <ol style="margin-left:1.25rem;">${m.objetivos.map(o => `<li>${o}</li>`).join("")}</ol>
+        </div>
+      </section>
+
+      ${m.teoria.map(sec => `
+        <section class="card">
+          <h2>${sec.subtitulo}</h2>
+          ${sec.parrafos.map(p => `<p style="margin-bottom:0.65rem;">${formatMdInline(p)}</p>`).join("")}
+          ${sec.ejemplo ? `<div class="caja-didactica"><strong class="titulo-caja">Ejemplo guiado</strong><p>${formatMdInline(sec.ejemplo)}</p></div>` : ""}
+          ${sec.repaso ? `<div class="caja-didactica"><strong class="titulo-caja">Para recordar</strong><p>${formatMdInline(sec.repaso)}</p></div>` : ""}
+          ${sec.codigo ? `<pre class="pseudo">${sec.codigo}</pre>` : ""}
+          ${sec.tabla ? `<div class="table-wrap"><table><thead><tr>${sec.tabla.headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${sec.tabla.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
+        </section>
+      `).join("")}
+
+      ${m.id === "m3" ? `
+        <section class="card">
+          <h3>Traza de referencia: Burbuja mejorada en <code>[40, 21, 4, 9, 10, 35]</code></h3>
+          <div class="table-wrap"><table><thead><tr><th>Pasada</th><th>Cota al comenzar</th><th>Valores de k</th><th>Comparaciones</th><th>Resultado</th></tr></thead>
+          <tbody>${DATOS.trazaEjemploMejorada.map(r=>`<tr><td>${r.pasada}</td><td>${r.cotaInicio}</td><td><code>${r.valoresK}</code></td><td>${r.comparaciones}</td><td>${r.resultado}</td></tr>`).join("")}</tbody></table></div>
+          <h3 style="margin-top:1rem;">Actividad 14 resuelta: <code>[34, 14, 26, 15, 98, 90, 125, 429, 537, 650]</code></h3>
+          <div class="table-wrap"><table><thead><tr><th>Pasada</th><th>Cota al comenzar</th><th>Valores de k</th><th>Comparaciones</th><th>Resultado</th></tr></thead>
+          <tbody>${DATOS.trazaActividad14.map(r=>`<tr><td>${r.pasada}</td><td>${r.cotaInicio}</td><td><code>${r.valoresK}</code></td><td>${r.comparaciones}</td><td>${r.resultado}</td></tr>`).join("")}</tbody></table></div>
+        </section>
+      ` : ""}
+
+      ${m.id === "m5" ? `
+        <section class="card">
+          <h3>Tabla comparativa sobre <code>[40, 21, 4, 9, 10, 35]</code></h3>
+          <div class="table-wrap"><table><thead><tr><th>Método</th><th>Comparaciones</th><th>Intercambios</th><th>Desplazamientos</th><th>Pasadas</th><th>Resultado</th></tr></thead>
+          <tbody>${DATOS.tablaRef.map(r=>`<tr><td><strong>${r.metodo}</strong></td><td>${r.comparaciones}</td><td>${r.intercambios}</td><td>${r.desplazamientos}</td><td>${r.pasadas}</td><td><code>${r.resultado}</code></td></tr>`).join("")}</tbody></table></div>
+        </section>
+      ` : ""}
+
+      <section id="evaluacionModulo">
+        <h2 class="acento">Evaluación del módulo</h2>
+        <div id="contenedorEvaluaciones"></div>
+      </section>
+    `;
+    renderEvaluacionesModulo(m);
+  }
+
+  function guardarActividad(mId, evId, puntaje, detalle) {
+    estado.puntajes[`${mId}_${evId}`] = { completada: true, puntaje, detalle };
+    guardarEstado();
+    const m = DATOS.modulos.find(x => x.id === mId);
+    if (m) renderEvaluacionesModulo(m);
+  }
+
+  function scoreFromErrors(err) { return err === 0 ? 100 : (err === 1 ? 50 : 25); }
+
+  function renderEvaluacionesModulo(m) {
+    const cont = document.getElementById("contenedorEvaluaciones");
+    if (!cont) return;
+    cont.innerHTML = "";
+    const evList = [
+      { id: "ev01", nombre: "EV01 · Opción múltiple" },
+      { id: "ev02", nombre: "EV02 · Verdadero o falso" },
+      { id: "ev03", nombre: "EV03 · Pares de tarjetas" },
+      { id: "ev04", nombre: "EV04 · Completar con 3 palabras" },
+      { id: "ev05", nombre: "EV05 · Palabras cruzadas" },
+      { id: "ev06", nombre: "EV06 · Anagrama" },
+      { id: "ev07", nombre: "EV07 · Tres definiciones" },
+      { id: "ev08", nombre: "EV08 · Control deslizante" }
+    ];
+
+    evList.forEach(meta => {
+      const card = document.createElement("div");
+      card.className = "card eval-card";
+      const reg = estado.puntajes[`${m.id}_${meta.id}`];
+      card.innerHTML = `
+        <div class="eval-header">
+          <span class="tag-id">${meta.nombre}</span>
+          ${reg && reg.completada ? `<span class="estado-ok">Completada · ${reg.puntaje} pts</span>` : `<span class="suave">Pendiente</span>`}
+        </div>
+        <div class="eval-body"></div>
+      `;
+      cont.appendChild(card);
+      const body = card.querySelector(".eval-body");
+
+      if (meta.id === "ev01") {
+        const items = m.evaluaciones.ev01;
+        const stLocal = items.map(() => ({ err: 0, done: false, elegidas: [] }));
+        items.forEach((q, qi) => {
+          const box = document.createElement("div");
+          box.className = "sunken";
+          box.style.marginBottom = "0.75rem";
+          const renderQ = () => {
+            const done = (reg && reg.completada) || stLocal[qi].done;
+            box.innerHTML = `<p style="font-weight:700; margin-bottom:0.5rem;">${qi+1}. ${q.pregunta}</p>` +
+              q.opciones.map((op, oi) => {
+                let cls = "opcion-btn";
+                if (done && oi === q.correcta) cls += " ok";
+                else if (stLocal[qi].elegidas.includes(oi)) cls += " err";
+                return `<button type="button" class="${cls}" ${done || stLocal[qi].elegidas.includes(oi) ? "disabled" : ""} data-oi="${oi}">${op}</button>`;
+              }).join("") +
+              (done ? `<p class="estado-ok" style="margin-top:0.4rem;">Correcto: ${q.explicacion}</p>` : (stLocal[qi].err > 0 ? `<p class="estado-err">Incorrecto, probá con otra opción.</p>` : ""));
+            box.querySelectorAll("button").forEach(btn => {
+              btn.onclick = () => {
+                const oi = Number(btn.dataset.oi);
+                if (oi === q.correcta) {
+                  stLocal[qi].done = true;
+                  if (stLocal.every(x => x.done)) {
+                    const avg = Math.round(stLocal.reduce((a, b) => a + scoreFromErrors(b.err), 0) / items.length);
+                    guardarActividad(m.id, "ev01", avg);
+                  } else renderQ();
+                } else {
+                  stLocal[qi].err++;
+                  stLocal[qi].elegidas.push(oi);
+                  renderQ();
+                }
+              };
+            });
+          };
+          renderQ();
+          body.appendChild(box);
+        });
+      } else if (meta.id === "ev02") {
+        const items = m.evaluaciones.ev02;
+        const stLocal = items.map(() => ({ err: 0, done: false }));
+        items.forEach((q, qi) => {
+          const box = document.createElement("div");
+          box.className = "sunken";
+          box.style.marginBottom = "0.65rem";
+          const renderQ = () => {
+            const done = (reg && reg.completada) || stLocal[qi].done;
+            box.innerHTML = `<p style="margin-bottom:0.5rem;">${qi+1}. ${q.afirmacion}</p>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn-sec" ${done ? "disabled" : ""} data-val="true">Verdadero</button>
+                <button type="button" class="btn-sec" ${done ? "disabled" : ""} data-val="false">Falso</button>
+              </div>
+              ${done ? `<p class="estado-ok" style="margin-top:0.4rem;">${q.explicacion}</p>` : (stLocal[qi].err > 0 ? `<p class="estado-err" style="margin-top:0.4rem;">Incorrecto, intentá nuevamente.</p>` : "")}`;
+            box.querySelectorAll("button").forEach(btn => {
+              btn.onclick = () => {
+                const ans = btn.dataset.val === "true";
+                if (ans === q.correcta) {
+                  stLocal[qi].done = true;
+                  if (stLocal.every(x => x.done)) {
+                    const avg = Math.round(stLocal.reduce((a, b) => a + scoreFromErrors(b.err), 0) / items.length);
+                    guardarActividad(m.id, "ev02", avg);
+                  } else renderQ();
+                } else { stLocal[qi].err++; renderQ(); }
+              };
+            });
+          };
+          renderQ();
+          body.appendChild(box);
+        });
+      } else if (meta.id === "ev03") {
+        const pares = m.evaluaciones.ev03;
+        const defs = [...pares].reverse();
+        const stLocal = { selTerm: null, unidos: [], errs: {} };
+        pares.forEach(p => stLocal.errs[p.id] = 0);
+        const renderPares = () => {
+          const doneAll = (reg && reg.completada) || stLocal.unidos.length === pares.length;
+          body.innerHTML = `<p class="suave" style="margin-bottom:0.6rem;">Seleccioná un término a la izquierda y luego su definición a la derecha.</p>
+            <div class="pares-grid">
+              <div>${pares.map(p => {
+                const ok = doneAll || stLocal.unidos.includes(p.id);
+                const act = stLocal.selTerm === p.id;
+                return `<button type="button" class="opcion-btn ${ok ? "ok" : ""}" style="${act ? "border-color:var(--acento);" : ""}" ${ok ? "disabled" : ""} data-tid="${p.id}">${p.termino}</button>`;
+              }).join("")}</div>
+              <div>${defs.map(d => {
+                const ok = doneAll || stLocal.unidos.includes(d.id);
+                return `<button type="button" class="opcion-btn ${ok ? "ok" : ""}" ${ok ? "disabled" : ""} data-did="${d.id}">${d.definicion}</button>`;
+              }).join("")}</div>
+            </div>`;
+          body.querySelectorAll("[data-tid]").forEach(b => b.onclick = () => { stLocal.selTerm = b.dataset.tid; renderPares(); });
+          body.querySelectorAll("[data-did]").forEach(b => b.onclick = () => {
+            if (!stLocal.selTerm) return;
+            const did = b.dataset.did;
+            if (stLocal.selTerm === did) {
+              stLocal.unidos.push(did);
+              stLocal.selTerm = null;
+              if (stLocal.unidos.length === pares.length) {
+                const avg = Math.round(pares.reduce((a, p) => a + scoreFromErrors(stLocal.errs[p.id]), 0) / pares.length);
+                guardarActividad(m.id, "ev03", avg);
+              } else renderPares();
+            } else {
+              stLocal.errs[stLocal.selTerm]++;
+              b.classList.add("shake");
+              setTimeout(() => b.classList.remove("shake"), 600);
+            }
+          });
+        };
+        renderPares();
+      } else if (meta.id === "ev04") {
+        const data = m.evaluaciones.ev04;
+        const stLocal = { vals: ["", "", ""], fijos: [false, false, false], errs: [0, 0, 0], activo: 0 };
+        const renderHuecos = () => {
+          const done = (reg && reg.completada) || stLocal.fijos.every(Boolean);
+          let htmlTxt = data.texto;
+          [0, 1, 2].forEach(i => {
+            const val = done ? data.huecos[i] : (stLocal.vals[i] || `Hueco ${i+1}`);
+            const cls = done || stLocal.fijos[i] ? "hueco-slot fijo" : (`hueco-slot ${stLocal.activo === i ? "activo" : ""}`);
+            htmlTxt = htmlTxt.replace(`[${i}]`, `<span class="${cls}" data-hi="${i}">${val}</span>`);
+          });
+          body.innerHTML = `<div class="sunken" style="line-height:2; margin-bottom:0.75rem;">${htmlTxt}</div>
+            <div style="margin-bottom:0.75rem;">${data.banco.map(w => `<button type="button" class="letra-chip" ${done ? "disabled" : ""} data-word="${w}">${w}</button>`).join("")}</div>
+            ${done ? `<p class="estado-ok">Correcto: ${data.explicacion}</p>` : `<button type="button" class="btn-pill" id="btnCompEv04">Comprobar</button>`}`;
+          body.querySelectorAll("[data-hi]").forEach(el => el.onclick = () => { const i = Number(el.dataset.hi); if (!stLocal.fijos[i]) { stLocal.activo = i; renderHuecos(); } });
+          body.querySelectorAll("[data-word]").forEach(el => el.onclick = () => {
+            if (!stLocal.fijos[stLocal.activo]) {
+              stLocal.vals[stLocal.activo] = el.dataset.word;
+              const next = stLocal.fijos.findIndex((f, idx) => !f && idx > stLocal.activo);
+              if (next !== -1) stLocal.activo = next;
+              renderHuecos();
+            }
+          });
+          const btn = body.querySelector("#btnCompEv04");
+          if (btn) btn.onclick = () => {
+            [0, 1, 2].forEach(i => {
+              if (!stLocal.fijos[i]) {
+                if (stLocal.vals[i] === data.huecos[i]) stLocal.fijos[i] = true;
+                else { stLocal.errs[i]++; stLocal.vals[i] = ""; }
+              }
+            });
+            if (stLocal.fijos.every(Boolean)) {
+              const avg = Math.round(stLocal.errs.reduce((a, e) => a + scoreFromErrors(e), 0) / 3);
+              guardarActividad(m.id, "ev04", avg);
+            } else renderHuecos();
+          };
+        };
+        renderHuecos();
+      } else if (meta.id === "ev05") {
+        const pals = m.evaluaciones.ev05.palabras;
+        const rows = 5, cols = 10;
+        const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+        pals.forEach((p, pi) => {
+          for (let k = 0; k < p.palabra.length; k++) {
+            const r = p.fila + (p.direccion === "V" ? k : 0);
+            const c = p.col + (p.direccion === "H" ? k : 0);
+            if (!grid[r][c]) grid[r][c] = { char: p.palabra[k], val: "", ok: false, err: false, words: [] };
+            grid[r][c].words.push(pi);
+          }
+        });
+        const errs = [0, 0, 0];
+        let activeCell = { r: pals[0].fila, c: pals[0].col };
+        const renderCW = () => {
+          const done = (reg && reg.completada) || grid.flat().filter(Boolean).every(cell => cell.ok);
+          let cellsHtml = "";
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const cell = grid[r][c];
+              if (!cell) cellsHtml += `<div class="cw-empty"></div>`;
+              else {
+                const v = done ? cell.char : cell.val;
+                const cls = `cw-cell ${done || cell.ok ? "ok" : (cell.err ? "err" : "")}`;
+                cellsHtml += `<input class="${cls}" maxlength="1" value="${v}" data-r="${r}" data-c="${c}" ${done || cell.ok ? "disabled" : ""} />`;
+              }
+            }
+          }
+          body.innerHTML = `
+            <div style="overflow-x:auto; margin-bottom:0.75rem;"><div class="cw-grid" style="grid-template-columns:repeat(${cols}, 34px);">${cellsHtml}</div></div>
+            <ul style="margin-left:1.2rem; margin-bottom:0.75rem;" class="suave">${pals.map(p => `<li><strong>${p.num} (${p.direccion === "H" ? "Horizontal" : "Vertical"}):</strong> ${p.pista}</li>`).join("")}</ul>
+            ${done ? `<p class="estado-ok">Crucigrama completado sin tildes.</p>` : `<div style="display:flex; gap:0.5rem;"><button type="button" class="btn-pill" id="btnCwComp">Comprobar</button><button type="button" class="btn-sec" id="btnCwPista">Pista</button></div>`}
+          `;
+          body.querySelectorAll(".cw-cell").forEach(inp => {
+            inp.onfocus = () => { activeCell = { r: Number(inp.dataset.r), c: Number(inp.dataset.c) }; };
+            inp.oninput = () => {
+              const r = Number(inp.dataset.r), c = Number(inp.dataset.c);
+              grid[r][c].val = inp.value.toUpperCase().replace(/[^A-ZÑ]/g, "");
+              grid[r][c].err = false;
+            };
+            inp.onkeydown = (e) => {
+              const r = Number(inp.dataset.r), c = Number(inp.dataset.c);
+              const move = (nr, nc) => { const el = body.querySelector(`[data-r="${nr}"][data-c="${nc}"]`); if (el) el.focus(); };
+              if (e.key === "ArrowRight") move(r, c + 1);
+              if (e.key === "ArrowLeft") move(r, c - 1);
+              if (e.key === "ArrowDown") move(r + 1, c);
+              if (e.key === "ArrowUp") move(r - 1, c);
+            };
+          });
+          const bComp = body.querySelector("#btnCwComp");
+          if (bComp) bComp.onclick = () => {
+            pals.forEach((p, pi) => {
+              let wordError = false;
+              for (let k = 0; k < p.palabra.length; k++) {
+                const r = p.fila + (p.direccion === "V" ? k : 0);
+                const c = p.col + (p.direccion === "H" ? k : 0);
+                const cell = grid[r][c];
+                if (cell.val === cell.char) { cell.ok = true; cell.err = false; }
+                else { cell.err = true; wordError = true; }
+              }
+              if (wordError) errs[pi]++;
+            });
+            if (grid.flat().filter(Boolean).every(cell => cell.ok)) {
+              const avg = Math.round(errs.reduce((a, e) => a + scoreFromErrors(e), 0) / pals.length);
+              guardarActividad(m.id, "ev05", avg);
+            } else renderCW();
+          };
+          const bPista = body.querySelector("#btnCwPista");
+          if (bPista) bPista.onclick = () => {
+            const cell = grid[activeCell.r] && grid[activeCell.r][activeCell.c];
+            if (cell && !cell.ok) {
+              cell.val = cell.char;
+              cell.ok = true;
+              cell.words.forEach(wi => errs[wi]++);
+              if (grid.flat().filter(Boolean).every(c => c.ok)) {
+                const avg = Math.round(errs.reduce((a, e) => a + scoreFromErrors(e), 0) / pals.length);
+                guardarActividad(m.id, "ev05", avg);
+              } else renderCW();
+            }
+          };
+        };
+        renderCW();
+      } else if (meta.id === "ev06") {
+        const items = m.evaluaciones.ev06;
+        const stLocal = items.map(it => ({ letras: it.desordenada.split(" "), usadas: [], elegidas: [], err: 0, done: false }));
+        items.forEach((it, idx) => {
+          const box = document.createElement("div");
+          box.className = "sunken";
+          box.style.marginBottom = "0.75rem";
+          const renderAna = () => {
+            const s = stLocal[idx];
+            const done = (reg && reg.completada) || s.done;
+            const palabraArmada = done ? it.correcta : s.elegidas.map(i => s.letras[i]).join("");
+            box.innerHTML = `<p class="suave">${idx+1}. Pista: ${it.pista}</p>
+              <div style="font-size:1.25rem; font-weight:800; letter-spacing:0.15em; margin:0.5rem 0; color:var(--acento);">${palabraArmada || "—"}</div>
+              <div>${s.letras.map((l, li) => `<button type="button" class="letra-chip" ${done || s.elegidas.includes(li) ? "disabled" : ""} data-li="${li}">${l}</button>`).join("")}</div>
+              ${done ? `<p class="estado-ok" style="margin-top:0.4rem;">Correcto: ${it.correcta}</p>` : `<div style="margin-top:0.5rem; display:flex; gap:0.5rem;"><button type="button" class="btn-pill" id="anaComp_${idx}">Comprobar</button><button type="button" class="btn-sec" id="anaReset_${idx}">Limpiar</button></div>`}`;
+            box.querySelectorAll("[data-li]").forEach(b => b.onclick = () => { s.elegidas.push(Number(b.dataset.li)); renderAna(); });
+            const bc = box.querySelector(`#anaComp_${idx}`);
+            if (bc) bc.onclick = () => {
+              if (palabraArmada === it.correcta) {
+                s.done = true;
+                if (stLocal.every(x => x.done)) {
+                  const avg = Math.round(stLocal.reduce((a, b) => a + scoreFromErrors(b.err), 0) / items.length);
+                  guardarActividad(m.id, "ev06", avg);
+                } else renderAna();
+              } else { s.err++; s.elegidas = []; renderAna(); }
+            };
+            const br = box.querySelector(`#anaReset_${idx}`);
+            if (br) br.onclick = () => { s.elegidas = []; renderAna(); };
+          };
+          renderAna();
+          body.appendChild(box);
+        });
+      } else if (meta.id === "ev07") {
+        const items = m.evaluaciones.ev07;
+        const stLocal = items.map(() => ({ err: 0, done: false, elegidas: [] }));
+        items.forEach((conj, ci) => {
+          const box = document.createElement("div");
+          box.className = "sunken";
+          box.style.marginBottom = "0.75rem";
+          const renderConj = () => {
+            const done = (reg && reg.completada) || stLocal[ci].done;
+            box.innerHTML = `<p style="font-weight:700; margin-bottom:0.4rem;">Señalá la definición FALSA sobre: <span class="acento">${conj.termino}</span></p>` +
+              conj.opciones.map((op, oi) => {
+                let cls = "opcion-btn";
+                if (done && op.falsa) cls += " ok";
+                else if (stLocal[ci].elegidas.includes(oi)) cls += " err";
+                return `<button type="button" class="${cls}" ${done || stLocal[ci].elegidas.includes(oi) ? "disabled" : ""} data-oi="${oi}">${op.texto}</button>`;
+              }).join("") +
+              (done ? `<p class="estado-ok" style="margin-top:0.4rem;">Correcto: ${conj.explicacion}</p>` : "");
+            box.querySelectorAll("button").forEach(b => b.onclick = () => {
+              const oi = Number(b.dataset.oi);
+              if (conj.opciones[oi].falsa) {
+                stLocal[ci].done = true;
+                if (stLocal.every(x => x.done)) {
+                  const avg = Math.round(stLocal.reduce((a, b) => a + scoreFromErrors(b.err), 0) / items.length);
+                  guardarActividad(m.id, "ev07", avg);
+                } else renderConj();
+              } else { stLocal[ci].err++; stLocal[ci].elegidas.push(oi); renderConj(); }
+            });
+          };
+          renderConj();
+          body.appendChild(box);
+        });
+      } else if (meta.id === "ev08") {
+        const q = m.evaluaciones.ev08;
+        let intentosFallidos = 0, tiempo = 40, valActual = Math.round((q.min + q.max) / 2);
+        if (ev08Timer) clearInterval(ev08Timer);
+        const renderSlider = (msg = "") => {
+          const done = reg && reg.completada;
+          const cap = scoreFromErrors(intentosFallidos);
+          body.innerHTML = `
+            <p style="font-weight:700; margin-bottom:0.5rem;">${q.pregunta}</p>
+            ${done ? `<p class="estado-ok">Respuesta resuelta (${q.correcta} ${q.unidad}): ${q.explicacion}</p>` : `
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                <span class="acento" style="font-weight:700;">Tiempo: <span id="ev08Clock">${tiempo}</span>s</span>
+                <span class="suave">Tope del intento: ${cap} pts</span>
+              </div>
+              <input type="range" id="ev08Range" min="${q.min}" max="${q.max}" step="${q.step}" value="${valActual}" style="width:100%; margin:0.5rem 0;" />
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Valor elegido: <span id="ev08Val" class="acento">${valActual}</span> ${q.unidad}</strong>
+                <button type="button" class="btn-pill" id="btnEv08Resp">Responder</button>
+              </div>
+              ${msg ? `<p class="estado-err" style="margin-top:0.5rem;">${msg}</p>` : ""}
+            `}
+          `;
+          if (!done) {
+            const rng = body.querySelector("#ev08Range");
+            rng.oninput = () => { valActual = Number(rng.value); body.querySelector("#ev08Val").textContent = valActual; };
+            body.querySelector("#btnEv08Resp").onclick = () => {
+              clearInterval(ev08Timer);
+              const dist = Math.abs(valActual - q.correcta);
+              const amp = q.max - q.min;
+              const prec = Math.max(0, Math.round(100 * (1 - dist / amp)));
+              if (prec >= 80) {
+                const finalPts = Math.min(prec, cap);
+                guardarActividad(m.id, "ev08", finalPts);
+              } else {
+                intentosFallidos++;
+                tiempo = 40;
+                iniciarReloj();
+                renderSlider(`Precisión obtenida: ${prec} pts (se requieren al menos 80). Intentá de nuevo.`);
+              }
+            };
+          }
+        };
+        const iniciarReloj = () => {
+          if (ev08Timer) clearInterval(ev08Timer);
+          ev08Timer = setInterval(() => {
+            const clk = document.getElementById("ev08Clock");
+            if (!clk) { clearInterval(ev08Timer); return; }
+            tiempo--;
+            clk.textContent = tiempo;
+            if (tiempo <= 0) {
+              intentosFallidos++;
+              tiempo = 40;
+              renderSlider("¡Tiempo agotado! Se reinició la cuenta regresiva.");
+            }
+          }, 1000);
+        };
+        renderSlider();
+        if (!(reg && reg.completada)) iniciarReloj();
+      }
+    });
+  }
+
+  function renderFuentes() {
+    app.innerHTML = `
+      <section class="card">
+        <h1>Fuentes Bibliográficas de la Unidad</h1>
+        <p class="suave">Referencias verificadas de la bibliografía oficial de la Unidad 5.</p>
+      </section>
+      <section class="grid-2">
+        ${DATOS.fuentes.map(f => `
+          <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="tag-id">Fuente ${f.num} · ${f.tipo}</span>
+              <p style="margin:0.65rem 0 1rem;">${f.cita}</p>
+            </div>
+            <div><a href="${f.url}" target="_blank" rel="noopener noreferrer" class="btn-pill">Abrir fuente ↗</a></div>
+          </article>
+        `).join("")}
+      </section>
+    `;
+  }
+
+  function cargarLaboratorio(metodo, arr, desc = false) {
+    if (labState.timer) clearInterval(labState.timer);
+    labState = { metodo, arr: [...arr], desc, pasos: generarPasos(arr, metodo, desc), idx: 0, timer: null, vel: labState.vel };
+    actualizarVistaLaboratorio();
+  }
+
+  function actualizarVistaLaboratorio() {
+    const paso = labState.pasos[labState.idx] || labState.pasos[0];
+    const esNum = labState.arr.every(x => typeof x === "number");
+    const maxVal = esNum ? Math.max(...labState.arr.map(Math.abs), 1) : 100;
+    const pseudo = PSEUDOCODIGOS[labState.metodo] || [];
+
+    const barsHtml = paso.arr.map((v, i) => {
+      const h = esNum ? Math.max(18, Math.round((Math.abs(v) / maxVal) * 145)) : (45 + ((i * 17) % 95));
+      let cls = "bar-fill";
+      if (paso.swap.includes(i)) cls += " intercambiado";
+      else if (paso.comp.includes(i)) cls += " comparando";
+      else if (paso.fixed.includes(i)) cls += " ordenado";
+      return `<div class="bar-col"><span class="bar-val">${v}</span><div class="${cls}" style="height:${h}px;"></div><span class="bar-idx">[${i}]</span></div>`;
+    }).join("");
+
+    const contLab = document.getElementById("labRender");
+    if (!contLab) return;
+    contLab.innerHTML = `
+      <div class="leyenda-lab">
+        <span><i class="dot" style="background:var(--barra);"></i>Sin resaltar</span>
+        <span><i class="dot" style="background:var(--acento);"></i>Comparando</span>
+        <span><i class="dot" style="background:var(--primario);"></i>Intercambiado / Movido</span>
+        <span><i class="dot" style="background:var(--correcto);"></i>Ordenado</span>
+      </div>
+      <div class="lab-bars">${barsHtml}</div>
+      <div class="caja-didactica">
+        <strong class="titulo-caja">Paso ${labState.idx + 1} de ${labState.pasos.length}</strong>
+        <p>${paso.desc}</p>
+      </div>
+      <div class="grid-2">
+        <div class="sunken">
+          <h3>Contadores y variables</h3>
+          <p><strong>Pasadas:</strong> <span class="acento">${paso.pasadas}</span> · <strong>Comparaciones:</strong> <span class="acento">${paso.comparaciones}</span></p>
+          <p><strong>Intercambios:</strong> <span class="acento">${paso.intercambios}</span> · <strong>Desplazamientos:</strong> <span class="acento">${paso.desplazamientos}</span></p>
+          <p style="margin-top:0.5rem;"><strong>Variables activas:</strong> <code>${Object.keys(paso.vars).length ? JSON.stringify(paso.vars) : "{}"}</code></p>
+        </div>
+        <div class="sunken">
+          <h3>Pseudocódigo en ejecución</h3>
+          <pre class="pseudo" style="margin:0;">${pseudo.map((l, li) => `<span class="pseudo-line ${li === paso.line ? "activa" : ""}">${l}</span>`).join("")}</pre>
+        </div>
+      </div>
+      <div id="comparativaCuatro" style="margin-top:1rem;"></div>
+    `;
+  }
+
+  function renderPractica() {
+    app.innerHTML = `
+      <section class="card">
+        <h1>Ejemplos, Casos de Uso y Laboratorio Interactivo</h1>
+        <p class="suave">Probá los cuatro métodos con el arreglo de referencia <code>[40, 21, 4, 9, 10, 35]</code>, explorá los seis casos de uso o cargá tus propios datos.</p>
+        <h3 style="margin-top:0.85rem;">1. Ejemplos directos del documento</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.4rem;">
+          <button type="button" class="btn-sec" data-ex="burbuja">Burbuja [40, 21, 4, 9, 10, 35]</button>
+          <button type="button" class="btn-sec" data-ex="burbuja_mejorada">Burbuja mejorada [40, 21, 4, 9, 10, 35]</button>
+          <button type="button" class="btn-sec" data-ex="seleccion">Selección [40, 21, 4, 9, 10, 35]</button>
+          <button type="button" class="btn-sec" data-ex="insercion">Inserción directa [40, 21, 4, 9, 10, 35]</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Seis casos de uso prácticos</h2>
+        <div class="grid-3">
+          ${DATOS.casosUso.map(cu => `
+            <div class="sunken" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <span class="tag-id">${cu.metodoNombre} · ${cu.orden === "desc" ? "Descendente" : "Ascendente"}</span>
+                <h3 style="margin-top:0.45rem;">${cu.titulo}</h3>
+                <p class="suave" style="font-size:0.88rem; margin-bottom:0.5rem;">${cu.situacion}</p>
+                ${cu.datos.length ? `<p style="font-size:0.82rem; margin-bottom:0.5rem;">Datos: <code>${cu.datos.join(", ")}</code></p>` : ""}
+              </div>
+              <button type="button" class="btn-pill" data-cu="${cu.id}">Cargar caso</button>
+            </div>
+          `).join("")}
+        </div>
+        <div id="casoExplicacion" style="margin-top:0.75rem;"></div>
+      </section>
+
+      <section class="card" id="seccionLaboratorio">
+        <h2>3. Laboratorio interactivo paso a paso</h2>
+        <div class="grid-3" style="margin-bottom:0.75rem;">
+          <div>
+            <label class="suave" style="font-size:0.85rem;">Método</label>
+            <select id="labMetodo" style="width:100%; padding:0.45rem; border-radius:8px; background:var(--superficie); color:var(--texto); border:1px solid var(--borde);">
+              <option value="burbuja">Burbuja</option>
+              <option value="burbuja_mejorada">Burbuja mejorada</option>
+              <option value="seleccion">Selección</option>
+              <option value="insercion">Inserción directa</option>
+            </select>
+          </div>
+          <div>
+            <label class="suave" style="font-size:0.85rem;">Arreglo (números o palabras por coma)</label>
+            <input type="text" id="labInputArr" value="40, 21, 4, 9, 10, 35" style="width:100%; padding:0.45rem; border-radius:8px; background:var(--superficie); color:var(--texto); border:1px solid var(--borde);" />
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:0.4rem;">
+            <label style="font-size:0.88rem;"><input type="checkbox" id="labDesc" /> Orden descendente</label>
+            <button type="button" class="btn-pill" id="btnLabCargar">Aplicar arreglo</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
+          <button type="button" class="btn-pill" id="btnPaso">Paso a paso</button>
+          <button type="button" class="btn-sec" id="btnPlay">Reproducir</button>
+          <button type="button" class="btn-sec" id="btnResetLab">Volver al inicio</button>
+          <label class="suave" style="font-size:0.85rem;">Velocidad:
+            <select id="labVel" style="padding:0.35rem; border-radius:8px; background:var(--superficie); color:var(--texto); border:1px solid var(--borde);">
+              <option value="1100">Lenta</option>
+              <option value="700" selected>Normal</option>
+              <option value="280">Rápida</option>
+            </select>
+          </label>
+          <button type="button" class="btn-sec" id="btnComparar4">Comparar los cuatro métodos</button>
+        </div>
+
+        <div id="labRender"></div>
+      </section>
+    `;
+
+    app.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
+      const m = b.dataset.ex;
+      document.getElementById("labMetodo").value = m;
+      document.getElementById("labInputArr").value = "40, 21, 4, 9, 10, 35";
+      document.getElementById("labDesc").checked = false;
+      cargarLaboratorio(m, [40, 21, 4, 9, 10, 35], false);
+    });
+
+    app.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => {
+      const cu = DATOS.casosUso.find(x => x.id === b.dataset.cu);
+      document.getElementById("casoExplicacion").innerHTML = `<div class="caja-didactica"><strong class="titulo-caja">${cu.titulo}</strong><p>${cu.explicacion}</p></div>`;
+      if (cu.metodo !== "externa") {
+        document.getElementById("labMetodo").value = cu.metodo;
+        document.getElementById("labInputArr").value = cu.datos.join(", ");
+        document.getElementById("labDesc").checked = cu.orden === "desc";
+        cargarLaboratorio(cu.metodo, cu.datos, cu.orden === "desc");
+        document.getElementById("seccionLaboratorio").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("btnLabCargar").onclick = () => {
+      const m = document.getElementById("labMetodo").value;
+      const desc = document.getElementById("labDesc").checked;
+      const raw = document.getElementById("labInputArr").value.split(",").map(s => s.trim()).filter(Boolean);
+      const parsed = raw.map(x => !isNaN(Number(x)) ? Number(x) : x);
+      if (parsed.length >= 2) cargarLaboratorio(m, parsed, desc);
+    };
+    document.getElementById("btnPaso").onclick = () => {
+      if (labState.idx < labState.pasos.length - 1) { labState.idx++; actualizarVistaLaboratorio(); }
+    };
+    document.getElementById("btnPlay").onclick = () => {
+      if (labState.timer) { clearInterval(labState.timer); labState.timer = null; document.getElementById("btnPlay").textContent = "Reproducir"; return; }
+      document.getElementById("btnPlay").textContent = "Pausar";
+      labState.timer = setInterval(() => {
+        if (labState.idx < labState.pasos.length - 1) { labState.idx++; actualizarVistaLaboratorio(); }
+        else { clearInterval(labState.timer); labState.timer = null; document.getElementById("btnPlay").textContent = "Reproducir"; }
+      }, Number(document.getElementById("labVel").value));
+    };
+    document.getElementById("btnResetLab").onclick = () => {
+      if (labState.timer) { clearInterval(labState.timer); labState.timer = null; }
+      labState.idx = 0;
+      actualizarVistaLaboratorio();
+    };
+    document.getElementById("btnComparar4").onclick = () => {
+      const metodos = [["burbuja","Burbuja"],["burbuja_mejorada","Burbuja mejorada"],["seleccion","Selección"],["insercion","Inserción directa"]];
+      const rows = metodos.map(([id, nom]) => {
+        const ps = generarPasos(labState.arr, id, labState.desc);
+        const ult = ps[ps.length - 1];
+        return `<tr><td><strong>${nom}</strong></td><td>${ult.comparaciones}</td><td>${ult.intercambios}</td><td>${ult.desplazamientos}</td><td>${ult.pasadas}</td><td><code>[${ult.arr.join(", ")}]</code></td></tr>`;
+      }).join("");
+      document.getElementById("comparativaCuatro").innerHTML = `
+        <h3>Comparativa sobre el arreglo actual</h3>
+        <div class="table-wrap"><table><thead><tr><th>Método</th><th>Comparaciones</th><th>Intercambios</th><th>Desplazamientos</th><th>Pasadas</th><th>Resultado</th></tr></thead><tbody>${rows}</tbody></table></div>
+      `;
+    };
+
+    cargarLaboratorio("burbuja", [40, 21, 4, 9, 10, 35], false);
+  }
+
+  function renderAyuda() {
+    app.innerHTML = `
+      <section class="card">
+        <h1>Ayuda de Uso de la Plataforma</h1>
+        <p class="suave">Guía rápida sobre navegación, evaluación, laboratorio y asistente.</p>
+      </section>
+      <section class="grid-2">
+        <div class="card"><h3>1. Navegación por el Menú</h3><p class="suave">Usá la barra superior fija para moverte entre Inicio, Hoja de Ruta, Fuentes, Práctica, Asistente, Ayuda y Glosario. En pantallas angostas tocá el botón «Menú».</p></div>
+        <div class="card"><h3>2. Cambio de tema</h3><p class="suave">La plataforma inicia en modo oscuro. Pulsá «Tema: Oscuro / Claro» en la esquina superior derecha para alternar la paleta.</p></div>
+        <div class="card"><h3>3. Reglas de puntuación</h3><p class="suave">Cada pregunta vale 100 pts al primer intento, 50 pts con 1 error y 25 pts con 2 o más errores. El puntaje del módulo promedia sus 8 actividades.</p></div>
+        <div class="card"><h3>4. Tipos de evaluación</h3><p class="suave">Cada módulo incluye EV01 (Opción múltiple), EV02 (V/F), EV03 (Pares), EV04 (Completar), EV05 (Crucigrama), EV06 (Anagrama), EV07 (Tres definiciones) y EV08 (Deslizante con reloj de 40s).</p></div>
+        <div class="card"><h3>5. Uso del laboratorio</h3><p class="suave">Cargá ejemplos del documento, casos de uso o tus propios números/palabras y ejecutá paso a paso observando barras, variables y pseudocódigo.</p></div>
+        <div class="card"><h3>6. Uso del asistente</h3><p class="suave">Abrilo desde «Asistente» en la barra. Podés tocar cualquiera de los 25 temas sugeridos o pedirle que ordene un arreglo o calcule comparaciones.</p></div>
+      </section>
+      <section class="card">
+        <h3>Reiniciar progreso</h3>
+        <p class="suave" style="margin-bottom:0.75rem;">Si querés volver a resolver todas las actividades desde cero, podés borrar los puntajes almacenados en tu navegador.</p>
+        <button type="button" class="btn-danger" id="btnReiniciarProgreso">Reiniciar progreso</button>
+      </section>
+    `;
+    document.getElementById("btnReiniciarProgreso").onclick = () => {
+      if (confirm("¿Seguro que querés borrar todos los puntajes guardados de los 5 módulos?")) {
+        estado.puntajes = {};
+        guardarEstado();
+        alert("El progreso fue reiniciado.");
+      }
+    };
+  }
+
+  function normStr(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
+  function renderGlosario(filtroInicial = "") {
+    const ordenados = [...DATOS.glosario].sort((a, b) => a.termino.localeCompare(b.termino, "es"));
+    app.innerHTML = `
+      <section class="card">
+        <h1>Glosario de la Unidad</h1>
+        <p class="suave" style="margin-bottom:0.75rem;">Buscá cualquiera de los 37 términos clave sin importar mayúsculas ni tildes.</p>
+        <input type="search" id="inputGlosario" value="${filtroInicial}" placeholder="Filtrar término o definición..." style="width:100%; padding:0.65rem 1rem; border-radius:999px; background:var(--superficie); color:var(--texto); border:1px solid var(--borde);" />
+        <p id="conteoGlosario" class="acento" style="font-weight:700; margin-top:0.5rem;"></p>
+      </section>
+      <div id="listaGlosario"></div>
+    `;
+    const renderLista = (q) => {
+      const nq = normStr(q.trim());
+      const res = ordenados.filter(item => !nq || normStr(item.termino).includes(nq) || normStr(item.definicion).includes(nq));
+      document.getElementById("conteoGlosario").textContent = `${res.length} término${res.length === 1 ? "" : "s"} encontrado${res.length === 1 ? "" : "s"}`;
+      document.getElementById("listaGlosario").innerHTML = res.map(item => `
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <h3>${item.termino}</h3>
+            <a href="#/ruta/m${item.modulo}" class="tag-id">Módulo ${item.modulo}</a>
+          </div>
+          <p style="margin:0.45rem 0 0.65rem;">${item.definicion}</p>
+          <div class="suave" style="font-size:0.85rem;">Relacionados: ${item.relacionados.map(r => `<a href="#/glosario" class="rel-link" data-term="${r}">${r}</a>`).join(" · ")}</div>
+        </article>
+      `).join("");
+      document.querySelectorAll(".rel-link").forEach(a => a.onclick = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("inputGlosario");
+        inp.value = a.dataset.term;
+        renderLista(a.dataset.term);
+      });
+    };
+    document.getElementById("inputGlosario").oninput = (e) => renderLista(e.target.value);
+    renderLista(filtroInicial);
+  }
+
+  /* F06 ASISTENTE INTELIGENTE */
+  function mdToHtml(md) {
+    let html = md
+      .replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`)
+      .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+    const lines = html.split("\n");
+    let out = [], inTable = false;
+    lines.forEach(line => {
+      if (line.trim().startsWith("|")) {
+        if (line.includes("---")) return;
+        const cells = line.split("|").slice(1, -1).map(c => c.trim());
+        if (!inTable) { out.push('<div class="table-wrap"><table style="min-width:260px;"><thead><tr>' + cells.map(c=>`<th>${c}</th>`).join("") + "</tr></thead><tbody>"); inTable = true; }
+        else out.push("<tr>" + cells.map(c=>`<td>${c}</td>`).join("") + "</tr>");
+      } else {
+        if (inTable) { out.push("</tbody></table></div>"); inTable = false; }
+        if (line.trim().startsWith("* ")) out.push(`<ul><li>${line.trim().slice(2)}</li></ul>`);
+        else if (/^\d+\.\s/.test(line.trim())) out.push(`<ol><li>${line.trim().replace(/^\d+\.\s/, "")}</li></ol>`);
+        else if (line.trim()) out.push(`<p style="margin-bottom:0.35rem;">${line}</p>`);
+      }
+    });
+    if (inTable) out.push("</tbody></table></div>");
+    return out.join("");
+  }
+
+  function responderAsistente(pregunta) {
+    const nq = normStr(pregunta);
+    // Intención 1: ordenar un arreglo con un método dado
+    const mOrd = nq.match(/orden[aá]\s+([0-9a-z,\s]+?)\s+con\s+(burbuja mejorada|burbuja|seleccion|insercion)/);
+    if (mOrd) {
+      const rawItems = mOrd[1].split(/[\s,]+/).filter(Boolean).map(x => !isNaN(Number(x)) ? Number(x) : x);
+      const mapMet = { "burbuja": "burbuja", "burbuja mejorada": "burbuja_mejorada", "seleccion": "seleccion", "insercion": "insercion" };
+      const metId = mapMet[mOrd[2]];
+      if (rawItems.length >= 2 && metId) {
+        const ps = generarPasos(rawItems, metId, false);
+        const ult = ps[ps.length - 1];
+        return `### Ordenamiento con **${mOrd[2]}**\n\n* **Entrada:** \`[${rawItems.join(", ")}]\`\n* **Resultado ordenado:** \`[${ult.arr.join(", ")}]\`\n* **Métricas:** ${ult.pasadas} pasadas, ${ult.comparaciones} comparaciones, ${ult.intercambios} intercambios y ${ult.desplazamientos} desplazamientos.`;
+      }
+    }
+    // Intención 2: calcular comparaciones a partir de N elementos
+    const mComp = nq.match(/(?:comparaciones|pasadas).*?(\d+)\s*elementos|(\d+)\s*elementos.*?(?:comparaciones|pasadas)/);
+    if (mComp) {
+      const n = Number(mComp[1] || mComp[2]);
+      if (n >= 2) {
+        const comps = (n * (n - 1)) / 2;
+        return `### Cálculo para **N = ${n} elementos**\n\n* **Pasadas (Burbuja simple y Selección):** $N - 1 = ${n - 1}$ pasadas.\n* **Comparaciones (peor caso / Burbuja simple / Selección):** $\\frac{${n} \\times ${n - 1}}{2} = ${comps}$ comparaciones.\n* **Intercambios máximos en Selección:** ${n - 1} intercambios.`;
+      }
+    }
+    // Búsqueda en los 25 temas de la unidad
+    const tema = DATOS.asistenteTemas.find(t => normStr(t.titulo) === nq || normStr(t.etiqueta) === nq || t.keywords.some(k => nq.includes(normStr(k))));
+    if (tema) return tema.respuesta;
+
+    // Consulta ajena al alcance (RN04)
+    return `### Fuera del alcance de la Unidad 5\n\nSolo respondo consultas relacionadas con **Ordenamiento** (algoritmos de intercambio, selección, inserción directa, trazas y eficiencia).\n\nPodés consultarme sobre:\n* **¿Qué es ordenar y para qué sirve?**\n* **Método de la burbuja y burbuja mejorado**\n* **Método de selección e inserción directa**\n* O pedirme: *«ordená 5 2 9 1 con selección»*`;
+  }
+
+  const drawer = document.getElementById("asistenteDrawer");
+  const backdrop = document.getElementById("asistenteBackdrop");
+  const msgsBox = document.getElementById("asistenteMensajes");
+
+  function abrirAsistente() { drawer.classList.add("abierto"); backdrop.classList.add("abierto"); }
+  function cerrarAsistente() { drawer.classList.remove("abierto"); backdrop.classList.remove("abierto"); }
+  function enviarMensajeAsistente(texto) {
+    if (!texto.trim()) return;
+    msgsBox.innerHTML += `<div class="msg-user">${texto}</div>`;
+    const resp = responderAsistente(texto);
+    msgsBox.innerHTML += `<div class="msg-bot">${mdToHtml(resp)}</div>`;
+    msgsBox.scrollTop = msgsBox.scrollHeight;
+  }
+
+  document.getElementById("btnNavAsistente").onclick = (e) => { e.preventDefault(); abrirAsistente(); };
+  document.getElementById("btnCerrarAsistente").onclick = cerrarAsistente;
+  backdrop.onclick = cerrarAsistente;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarAsistente(); });
+  document.getElementById("formAsistente").onsubmit = (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("inputAsistente");
+    enviarMensajeAsistente(inp.value);
+    inp.value = "";
+  };
+
+  // Inicializar chips de los 25 temas sugeridos
+  const chipsCont = document.getElementById("chipsTemas");
+  DATOS.asistenteTemas.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip-tema";
+    b.textContent = t.etiqueta;
+    b.onclick = () => enviarMensajeAsistente(t.titulo);
+    chipsCont.appendChild(b);
+  });
+  msgsBox.innerHTML = `<div class="msg-bot">${mdToHtml("¡Hola! Soy el asistente de **Unidad 5: Ordenamiento**. Elegí un tema sugerido abajo o pedime ordenar un arreglo (ej.: `ordená 5 2 9 1 con selección`).")}</div>`;
+
+  /* ENRUTADOR SPA */
+  function navegar() {
+    if (ev08Timer) clearInterval(ev08Timer);
+    const hash = window.location.hash || "#/inicio";
+    if (hash === "#/asistente") { abrirAsistente(); return; }
+    document.getElementById("navLinks").classList.remove("abierto");
+
+    document.querySelectorAll(".nav-links a").forEach(a => a.classList.remove("activo"));
+    if (hash.startsWith("#/ruta/")) {
+      document.querySelector('[data-route="ruta"]').classList.add("activo");
+      renderModuloDetalle(hash.replace("#/ruta/", ""));
+    } else if (hash === "#/ruta") {
+      document.querySelector('[data-route="ruta"]').classList.add("activo");
+      renderRuta();
+    } else if (hash === "#/fuentes") {
+      document.querySelector('[data-route="fuentes"]').classList.add("activo");
+      renderFuentes();
+    } else if (hash === "#/practica") {
+      document.querySelector('[data-route="practica"]').classList.add("activo");
+      renderPractica();
+    } else if (hash === "#/ayuda") {
+      document.querySelector('[data-route="ayuda"]').classList.add("activo");
+      renderAyuda();
+    } else if (hash === "#/glosario") {
+      document.querySelector('[data-route="glosario"]').classList.add("activo");
+      renderGlosario();
+    } else {
+      document.querySelector('[data-route="inicio"]').classList.add("activo");
+      renderInicio();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("btnTema").onclick = () => aplicarTema(estado.tema === "dark" ? "light" : "dark");
+  document.getElementById("btnMenuMobile").onclick = (e) => {
+    const nl = document.getElementById("navLinks");
+    const ab = nl.classList.toggle("abierto");
+    e.currentTarget.setAttribute("aria-expanded", ab);
+  };
+  window.addEventListener("hashchange", navegar);
+
+  // Arranque inicial (modo oscuro por defecto ES02)
+  aplicarTema(estado.tema || "dark");
+  actualizarBadgeProgreso();
+  navegar();
+  </script>
+</body>
+</html>
