@@ -13,7 +13,7 @@
 
 
 <!-- Funcionalidades -->
-- Menú : [
+- Menú : [  
           "Inicio",  
           "Hoja de Ruta (guía pedagógica)",  
           "link fuentes bibliográficas",  
@@ -26,7 +26,7 @@
 - FOOTER: Autor-SDD. Contacto: (completar).
 
 <!-- Features de Evaluación por cada módulo -->
-- evaluación : ["opción múltiple (selecciona una opción)",  
+- evaluación : [  "opción múltiple (selecciona una opción)",  
                 "verdadero/falso",  
                 "pares de tarjetas",  
                 "completar con 3 palabras",  
