@@ -14,34 +14,34 @@
 
 <!-- Funcionalidades -->
 - Menú : [
-          "Inicio",
-          "Hoja de Ruta (guía pedagógica)",
-          "link fuentes bibliográficas",
-          "Incluye ejemplos/casos de uso/laboratorio interactivo".
-          "Incluye Asistente inteligente",
-          "Incluye Ayuda de uso de la plataforma",
-          "Incluye Glosario con búsqueda",
+          "Inicio",  
+          "Hoja de Ruta (guía pedagógica)",  
+          "link fuentes bibliográficas",  
+          "Incluye ejemplos/casos de uso/laboratorio interactivo".  
+          "Incluye Asistente inteligente",  
+          "Incluye Ayuda de uso de la plataforma",  
+          "Incluye Glosario con búsqueda",  
         ].
 
 - FOOTER: Autor-SDD. Contacto: (completar).
 
 <!-- Features de Evaluación por cada módulo -->
-- evaluación : ["opción múltiple (selecciona una opción)",
-                "verdadero/falso",
-                "pares de tarjetas",
-                "completar con 3 palabras",
+- evaluación : ["opción múltiple (selecciona una opción)",  
+                "verdadero/falso",  
+                "pares de tarjetas",  
+                "completar con 3 palabras",  
                 "palabras cruzadas", 
-                "anagrama",
-                "tres definciones(dos verdaderas y una falsa)",
-                "Control deslizante — Slider (Indicar un valor numérico dentro de un rango; permite evaluar la precisión de la respuesta. Estilo Kahoot)"
-                ]. incluida en cada módulo. 
+                "anagrama",  
+                "tres definciones(dos verdaderas y una falsa)",  
+                "Control deslizante — Slider (Indicar un valor numérico dentro de un rango; permite evaluar la precisión de la respuesta. Estilo Kahoot)"  
+                ]. incluida en cada módulo.  
 
 <!-- Diseño gráfico y formato de contenido -->
-- estilo : {
-            paleta: "diseño de colores representativo in{{Contexto}} y color de texto complementario. Incluye switch modo oscuro por defecto.",
-            grafica: "Incluye Logo Hero con {{titulo}}. Incluye icono in{{contenido}}",
-            redacción: "desarrollo in{{contenido}}: modo extenso, didáctico, con ejemplos y amigable"
-            }.
+- estilo : {  
+            paleta: "diseño de colores representativo in{{Contexto}} y color de texto complementario. Incluye switch modo oscuro por defecto.",  
+            grafica: "Incluye Logo Hero con {{titulo}}. Incluye icono in{{contenido}}",  
+            redacción: "desarrollo in{{contenido}}: modo extenso, didáctico, con ejemplos y amigable"  
+            }.  
 
 - **REGLAS NO NEGOCIABLES :** 
 1. Nunca muestres información {{Metadatos}} en pantalla. 
